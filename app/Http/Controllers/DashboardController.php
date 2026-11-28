@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Program;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -38,12 +39,22 @@ class DashboardController extends Controller
             ? $this->safeRecentWith(Student::class, ['user'], 5)
             : collect();
 
+        /*
+         * Admin charts data.
+         * Compatible with PostgreSQL and MySQL/MariaDB.
+         */
         $chartData = null;
 
         if ($role === 'admin') {
             try {
+                $driver = DB::connection()->getDriverName();
+
+                $monthExpression = $driver === 'pgsql'
+                    ? "TO_CHAR(created_at, 'YYYY-MM')"
+                    : "DATE_FORMAT(created_at, '%Y-%m')";
+
                 $registrations = Registration::selectRaw(
-                    "DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total"
+                    "$monthExpression as month, COUNT(*) as total"
                 )
                     ->where('created_at', '>=', now()->subMonths(6))
                     ->groupBy('month')
@@ -52,7 +63,7 @@ class DashboardController extends Controller
                     ->toArray();
 
                 $payments = Payment::selectRaw(
-                    "DATE_FORMAT(created_at, '%Y-%m') as month, SUM(amount) as total"
+                    "$monthExpression as month, SUM(amount) as total"
                 )
                     ->where('created_at', '>=', now()->subMonths(6))
                     ->groupBy('month')
@@ -78,7 +89,12 @@ class DashboardController extends Controller
                     'registrations' => $regSeries,
                     'payments' => $paySeries,
                 ];
+
             } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error(
+                    'Dashboard chart data error: ' . $e->getMessage()
+                );
+
                 $chartData = null;
             }
         }
