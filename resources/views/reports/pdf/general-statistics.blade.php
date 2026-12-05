@@ -4,13 +4,7 @@
 <meta charset="UTF-8">
 <title>إحصاءات عامة</title>
 <style>
-    @font-face {
-        font-family: 'Cairo';
-        font-style: normal;
-        font-weight: 400;
-        src: url('https://fonts.gstatic.com/s/cairo/v28/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hOA-W1ToLQ-HmkA.woff2') format('woff2');
-    }
-    * { font-family: 'Cairo', 'DejaVu Sans', sans-serif; }
+    * { font-family: 'cairo', 'DejaVu Sans', sans-serif; }
     body { direction: rtl; text-align: right; font-size: 10pt; color: #333; padding: 12px; }
     h1 { color: #7a1e2e; font-size: 16pt; margin: 0 0 4px 0; }
     .header { border-bottom: 2px solid #7a1e2e; padding-bottom: 6px; margin-bottom: 12px; }

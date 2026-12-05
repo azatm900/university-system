@@ -1,4 +1,4 @@
-﻿FROM node:22-alpine AS frontend
+FROM node:22-alpine AS frontend
 
 WORKDIR /app
 
@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y \
         gd \
         zip \
         intl \
+        calendar \
         opcache \
         xml \
     && apt-get clean \
@@ -66,6 +67,7 @@ RUN mkdir -p \
     storage/framework/cache \
     storage/framework/sessions \
     storage/framework/views \
+    storage/fonts \
     storage/logs \
     bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
@@ -76,3 +78,7 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 EXPOSE 10000
 
 CMD ["bash", "-lc", "PORT=${PORT:-10000}; sed -i \"s/^Listen 80$/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost \\*:80>/<VirtualHost *:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
+
+
+
+
