@@ -17,12 +17,12 @@ use App\Models\Result;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Services\GPAService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PdfReportService;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
-    public function __construct(private GPAService $gpa) {}
+    public function __construct(private GPAService $gpa, private PdfReportService $pdfReports) {}
 
     // ---------- Hub ----------
     public function index(\Illuminate\Http\Request $request)
@@ -112,8 +112,11 @@ class ReportController extends Controller
             ->published()
             ->get();
         $cumulative = $this->gpa->cumulativeGPA($student);
-        $pdf = Pdf::loadView('reports.pdf.student-transcript', compact('student', 'results', 'cumulative'));
-        return $pdf->download('transcript-' . $student->student_number . '.pdf');
+        return $this->pdfReports->download(
+            'reports.pdf.student-transcript',
+            compact('student', 'results', 'cumulative'),
+            'transcript-' . $student->student_number . '.pdf'
+        );
     }
 
     // ---------- 2) Semester Registrations ----------
@@ -143,8 +146,11 @@ class ReportController extends Controller
             ->with('student.user', 'student.program', 'course')
             ->orderBy('registered_at')
             ->get();
-        $pdf = Pdf::loadView('reports.pdf.semester-registrations', compact('semester', 'registrations'));
-        return $pdf->download('registrations-' . $semester->code . '.pdf');
+        return $this->pdfReports->download(
+            'reports.pdf.semester-registrations',
+            compact('semester', 'registrations'),
+            'registrations-' . $semester->code . '.pdf'
+        );
     }
 
     // ---------- 3) Student Financial ----------
@@ -183,8 +189,11 @@ class ReportController extends Controller
         $totalBilled = $billedCents / 100;
         $totalPaid   = $paidCents / 100;
         $balance     = ($billedCents - $paidCents) / 100;
-        $pdf = Pdf::loadView('reports.pdf.student-financial', compact('student', 'invoices', 'totalBilled', 'totalPaid', 'balance'));
-        return $pdf->download('financial-' . $student->student_number . '.pdf');
+        return $this->pdfReports->download(
+            'reports.pdf.student-financial',
+            compact('student', 'invoices', 'totalBilled', 'totalPaid', 'balance'),
+            'financial-' . $student->student_number . '.pdf'
+        );
     }
 
     // ---------- 4) Semester Revenue ----------
@@ -224,8 +233,11 @@ class ReportController extends Controller
             ->map(fn ($g) => $g->sum(fn ($p) => (int) round(((float) $p->amount) * 100)));
         $totalCents = $payments->sum(fn ($p) => (int) round(((float) $p->amount) * 100));
         $total = $totalCents / 100;
-        $pdf = Pdf::loadView('reports.pdf.semester-revenue', compact('semester', 'payments', 'totalByMethod', 'total'));
-        return $pdf->download('revenue-' . $semester->code . '.pdf');
+        return $this->pdfReports->download(
+            'reports.pdf.semester-revenue',
+            compact('semester', 'payments', 'totalByMethod', 'total'),
+            'revenue-' . $semester->code . '.pdf'
+        );
     }
 
     // ---------- 5) General Statistics ----------
@@ -266,7 +278,10 @@ class ReportController extends Controller
     public function generalStatisticsPdf()
     {
         $stats = $this->statisticsData();
-        $pdf = Pdf::loadView('reports.pdf.general-statistics', compact('stats'));
-        return $pdf->download('general-statistics.pdf');
+        return $this->pdfReports->download(
+            'reports.pdf.general-statistics',
+            compact('stats'),
+            'general-statistics.pdf'
+        );
     }
 }
