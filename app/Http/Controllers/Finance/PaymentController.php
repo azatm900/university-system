@@ -1,6 +1,14 @@
 <?php
 
 namespace App\Http\Controllers\Finance;
+use App\Enums\PaymentMethod;
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
@@ -118,60 +126,138 @@ class PaymentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'invoice_id'         => ['required', 'integer', 'exists:invoices,id'],
-            'amount'             => ['required', 'numeric', 'min:0.01'],
-            'payment_date'       => ['required', 'date'],
-            'method'             => ['required', 'in:cash,bank,cheque'],
-            'reference_number'   => ['nullable', 'string', 'max:100', 'required_if:method,bank,cheque'],
-            'notes'              => ['nullable', 'string', 'max:500'],
-            'receipt_image'      => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
-        ]);
-
-        $invoice = Invoice::findOrFail($validated['invoice_id']);
-        $amount  = (float) $validated['amount'];
-        $remaining = (float) $invoice->total - (float) $invoice->paid_amount;
-
-        if ($amount > $remaining + 0.001) {
-            throw ValidationException::withMessages([
-                'amount' => 'المبلغ المدفوع أكبر من المتبقي.',
-            ]);
-        }
-
-        $installmentNo = Payment::where('invoice_id', $invoice->id)->count() + 1;
-
-        $imagePath = null;
-        if ($request->hasFile('receipt_image')) {
-            $imagePath = $request->file('receipt_image')
-                ->store('receipts/' . now()->format('Y/m'), 'public');
-        }
-
-        $payment = Payment::create([
-            'invoice_id'       => $invoice->id,
-            'amount'           => $amount,
-            'payment_date'     => $validated['payment_date'],
-            'method'           => $validated['method'],
-            'reference_number' => $validated['reference_number'] ?? null,
-            'received_by'      => auth()->id(),
-            'notes'            => $validated['notes'] ?? null,
-            'receipt_image'    => $imagePath,
-            'installment_no'   => $installmentNo,
-        ]);
-
-        $this->recalcInvoice($invoice);
-
-        app(AuditService::class)->log(
-            'created',
-            $payment,
-            [],
-            $payment->only(['invoice_id', 'amount', 'method', 'reference_number', 'installment_no'])
+        $paymentMethods = array_map(
+            fn (PaymentMethod $method) => $method->value,
+            PaymentMethod::cases()
         );
 
+        $validated = $request->validate([
+            'invoice_id'       => ['required', 'integer', 'exists:invoices,id'],
+            'amount'           => ['required', 'numeric', 'min:0.01'],
+            'payment_date'     => ['required', 'date'],
+            'method'           => ['required', 'in:' . implode(',', $paymentMethods)],
+            'reference_number' => [
+                'nullable',
+                'string',
+                'max:50',
+                'required_if:method,bank_transfer,check',
+            ],
+            'notes'             => ['nullable', 'string', 'max:500'],
+            'receipt_image'     => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+        ]);
+
+        $amount = (float) $validated['amount'];
+        $imagePath = null;
+        $temporaryPassword = null;
+
+        try {
+            $result = DB::transaction(function () use (
+                $request,
+                $validated,
+                $amount,
+                &$imagePath,
+                &$temporaryPassword
+            ): array {
+                $invoice = Invoice::query()
+                    ->lockForUpdate()
+                    ->findOrFail($validated['invoice_id']);
+
+                $student = Student::query()
+                    ->lockForUpdate()
+                    ->findOrFail($invoice->student_id);
+
+                $paidBefore = (float) Payment::where('invoice_id', $invoice->id)
+                    ->sum('amount');
+
+                $remaining = (float) $invoice->total - $paidBefore;
+
+                if ($remaining <= 0 || $amount > $remaining + 0.001) {
+                    throw ValidationException::withMessages([
+                        'amount' => 'المبلغ المدفوع أكبر من المبلغ المتبقي أو أن الفاتورة مسددة.',
+                    ]);
+                }
+
+                $installmentNo = Payment::where('invoice_id', $invoice->id)
+                    ->count() + 1;
+
+                if ($request->hasFile('receipt_image')) {
+                    $imagePath = $request->file('receipt_image')
+                        ->store('receipts/' . now()->format('Y/m'), 'public');
+                }
+
+                $payment = Payment::create([
+                    'invoice_id'       => $invoice->id,
+                    'amount'           => $amount,
+                    'payment_date'     => $validated['payment_date'],
+                    'method'           => $validated['method'],
+                    'reference_number' => $validated['reference_number'] ?? null,
+                    'received_by'      => auth()->id(),
+                    'notes'            => $validated['notes'] ?? null,
+                    'receipt_image'    => $imagePath,
+                    'installment_no'   => $installmentNo,
+                ]);
+
+                $this->recalcInvoice($invoice);
+
+                $accountCreated = $this->ensureStudentAccount($student, $temporaryPassword);
+
+                $audit = app(AuditService::class);
+
+                $audit->logOrFail(
+                    'created',
+                    $payment,
+                    [],
+                    $payment->only([
+                        'invoice_id',
+                        'amount',
+                        'method',
+                        'reference_number',
+                        'installment_no',
+                    ]),
+                    'تسجيل دفعة مالية'
+                );
+
+                return [
+                    'payment' => $payment,
+                    'account_created' => $accountCreated,
+                    'temporary_password' => $temporaryPassword,
+                    'student_name' => $student->full_name ?: $student->student_number,
+                    'student_number' => $student->student_number,
+                    'student_email' => strtolower(trim((string) $student->email)),
+                ];
+            }, 3);
+        } catch (Throwable $exception) {
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
+
+
+        if ($result['account_created'] && $result['temporary_password']) {
+            try {
+                Mail::to($result['student_email'])->send(
+                    new \App\Mail\StudentAccountCreatedMail(
+                        studentName: $result['student_name'],
+                        studentNumber: $result['student_number'],
+                        email: $result['student_email'],
+                        temporaryPassword: $result['temporary_password'],
+                    )
+                );
+            } catch (Throwable $mailException) {
+                logger()->warning('تعذر إرسال بيانات دخول الطالب عبر البريد.', [
+                    'student_number' => $result['student_number'],
+                ]);
+            }
+        }
+
+        unset($result['temporary_password']);
+        $temporaryPassword = null;
         return redirect()
-            ->route('finance.payments.receipt', $payment)
+            ->route('finance.payments.receipt', $result['payment'])
             ->with('success', 'تم تسجيل الدفعة بنجاح');
     }
-
     public function show(Payment $payment): View
     {
         $payment->load(['invoice.student.user', 'invoice.student.program', 'receiver']);
@@ -209,6 +295,72 @@ class PaymentController extends Controller
             ->with('success', 'تم حذف الدفعة');
     }
 
+    private function ensureStudentAccount(Student $student, ?string &$temporaryPassword = null): bool
+    {
+        if ($student->user_id) {
+            $linkedUser = User::withTrashed()->find($student->user_id);
+
+            if (! $linkedUser || $linkedUser->trashed()) {
+                throw ValidationException::withMessages([
+                    'invoice_id' => 'حساب الطالب المرتبط محذوف أو غير متاح. يرجى مراجعة مدير النظام قبل تسجيل الدفعة.',
+                ]);
+            }
+
+            if ($linkedUser->role !== UserRole::Student) {
+                throw ValidationException::withMessages([
+                    'invoice_id' => 'الحساب المرتبط بهذا السجل ليس حساب طالب. يرجى مراجعة مدير النظام.',
+                ]);
+            }
+
+            return false;
+        }
+
+        $email = strtolower(trim((string) $student->email));
+
+        if ($email === '') {
+            throw ValidationException::withMessages([
+                'invoice_id' => 'لا يوجد بريد إلكتروني للطالب. يرجى تحديث بياناته قبل تسجيل الدفعة.',
+            ]);
+        }
+
+        $emailExists = User::withTrashed()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->exists();
+
+        if ($emailExists) {
+            throw ValidationException::withMessages([
+                'invoice_id' => 'البريد الإلكتروني مرتبط بحساب آخر، بما في ذلك الحسابات المحذوفة. يرجى مراجعة مدير النظام.',
+            ]);
+        }
+
+        $temporaryPassword = Str::random(48);
+
+        $user = User::create([
+            'name' => $student->full_name ?: $student->student_number,
+            'email' => $email,
+            'password' => $temporaryPassword,
+            'role' => UserRole::Student,
+            'is_active' => true,
+            'must_change_password' => true,
+        ]);
+
+        $student->user()->associate($user);
+        $student->save();
+
+        app(AuditService::class)->logOrFail(
+            'created',
+            $user,
+            [],
+            [
+                'student_id' => $student->id,
+                'email' => $email,
+                'role' => UserRole::Student->value,
+            ],
+            'إنشاء حساب طالب تلقائياً بعد أول دفعة'
+        );
+
+        return true;
+    }
     private function recalcInvoice(Invoice $invoice): void
     {
         $paid  = (float) Payment::where('invoice_id', $invoice->id)->sum('amount');

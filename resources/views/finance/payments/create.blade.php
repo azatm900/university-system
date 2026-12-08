@@ -82,7 +82,6 @@
 <script>
 (function () {
     const lookupUrl = '{{ route('finance.students.lookup') }}';
-    const dueBase   = '{{ url('finance/students') }}';
     const btn       = document.getElementById('student_lookup_btn');
     const input     = document.getElementById('student_number_input');
     const errBox    = document.getElementById('student_lookup_error');
@@ -97,11 +96,8 @@
         invoiceSel.innerHTML = '<option value="">— اختر فاتورة —</option>';
     }
 
-    async function loadDueInvoices(studentId) {
-        const res  = await fetch(`${dueBase}/${studentId}/due-invoices`, {
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        const data = await res.json();
+    function loadDueInvoices(invoices) {
+        const data = { invoices };
         invoiceSel.innerHTML = '<option value="">— اختر فاتورة —</option>';
         if (data.invoices && data.invoices.length > 0) {
             data.invoices.forEach(inv => {
@@ -135,7 +131,7 @@
                 document.getElementById('sc_name').textContent    = data.student.full_name;
                 document.getElementById('sc_program').textContent = data.student.program || '-';
                 document.getElementById('sc_finance').textContent = data.student.finance_status_label || data.student.finance_status;
-                await loadDueInvoices(data.student.id);
+                loadDueInvoices(data.due_invoices || []);
             }
         } catch (e) {
             showError('خطأ في الاتصال بالخادم');

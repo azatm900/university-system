@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,7 +37,20 @@ class EnsureActiveUser
             }
 
             return redirect('/login')
-                ->withErrors(['email' => 'حسابك معطّل. يرجى التواصل مع الإدارة.']);
+                ->withErrors(['login' => 'حسابك معطّل. يرجى التواصل مع الإدارة.']);
+        }
+
+        $mustChangePassword = $user->role === UserRole::Student
+            && $user->must_change_password;
+
+        $allowedRoutes = [
+            'student.password.edit',
+            'student.password.update',
+            'logout',
+        ];
+
+        if ($mustChangePassword && ! in_array($request->route()?->getName(), $allowedRoutes, true)) {
+            return redirect()->route('student.password.edit');
         }
 
         return $next($request);

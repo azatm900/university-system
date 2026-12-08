@@ -11,7 +11,8 @@
 
     <x-card :title="__('users.edit.title')" padding="p-6">
         <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-5">
-            @csrf @method('PATCH')
+            @csrf
+            @method('PATCH')
 
             <div>
                 <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{{ __('users.fields.name') }}</label>
@@ -37,11 +38,31 @@
 
             <div>
                 <label for="role" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{{ __('users.fields.role') }}</label>
+
                 <select id="role" name="role" required class="input w-full @error('role') border-red-500 @enderror">
-                    @foreach (\App\Enums\UserRole::cases() as $r)
-                        <option value="{{ $r->value }}" @selected(old('role', $user->role?->value) === $r->value)>{{ $r->label() }}</option>
-                    @endforeach
+
+                    @if(in_array($user->role, [
+                        \App\Enums\UserRole::SecurityManager,
+                        \App\Enums\UserRole::SecurityOfficer,
+                    ], true))
+
+                        <option value="{{ $user->role->value }}" selected>
+                            {{ $user->role->label() }}
+                        </option>
+
+                    @else
+
+                        @foreach ($roles as $r)
+                            <option value="{{ $r->value }}"
+                                @selected(old('role', $user->role?->value) === $r->value)>
+                                {{ $r->label() }}
+                            </option>
+                        @endforeach
+
+                    @endif
+
                 </select>
+
                 @error('role')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
 

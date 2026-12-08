@@ -15,15 +15,13 @@ class Student extends Model
 {
     use HasFactory, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     */
     protected $fillable = [
         // Core fields
         'user_id',
         'program_id',
         'level',
         'student_number',
+        'email',
         'national_id',
         'date_of_birth',
         'gender',
@@ -32,7 +30,7 @@ class Student extends Model
         'enrollment_date',
         'status',
 
-        // Contacts (new — Phase G4-ext)
+        // Contacts
         'next_of_kin_name',
         'next_of_kin_phone',
         'mother_name',
@@ -59,13 +57,10 @@ class Student extends Model
         'registrar_name',
         'photo',
 
-        // Finance status (new — Phase G4-ext)
+        // Finance status
         'finance_status',
     ];
 
-    /**
-     * The attributes that should be cast.
-     */
     protected function casts(): array
     {
         return [
@@ -80,9 +75,7 @@ class Student extends Model
         ];
     }
 
-    // ---------------------------------------------
     // Relations
-    // ---------------------------------------------
 
     public function user(): BelongsTo
     {
@@ -116,9 +109,7 @@ class Student extends Model
         );
     }
 
-    // ---------------------------------------------
     // Scopes
-    // ---------------------------------------------
 
     public function scopeActive($query)
     {
@@ -145,17 +136,15 @@ class Student extends Model
         return $query->where('finance_status', 'partial');
     }
 
-    // ---------------------------------------------
     // Accessors
-    // ---------------------------------------------
 
     public function getFinanceStatusLabelAttribute(): string
     {
         return match ($this->finance_status) {
-            'paid'    => 'مدفوع',
-            'partial' => 'مدفوع جزئيًا',
-            'waived'  => 'معفى',
-            default   => 'معلق',
+            'paid'    => 'Ù…Ø¯ÙÙˆØ¹',
+            'partial' => 'Ù…Ø¯ÙÙˆØ¹ Ø¬Ø²Ø¦ÙŠÙ‹Ø§',
+            'waived'  => 'Ù…Ø¹ÙÙ‰',
+            default   => 'Ù…Ø¹Ù„Ù‚',
         };
     }
 
@@ -166,9 +155,10 @@ class Student extends Model
 
     public function getDisplayNameAttribute(): string
     {
-        return filled($this->full_name) ? $this->full_name : ($this->user?->name ?? '—');
+        return filled($this->full_name) ? $this->full_name : ($this->user?->name ?? 'â€”');
     }
-    public function attendances(): \Illuminate\Database\Eloquent\Relations\HasMany
+
+    public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
     }

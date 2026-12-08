@@ -9,7 +9,10 @@ use App\Services\AuditService;
 use App\Services\FileNumberService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StudentController extends Controller
@@ -47,20 +50,34 @@ class StudentController extends Controller
     public function create(): View
     {
         $programs = Program::where('is_active', true)->orderBy('name')->get();
+
         return view('registrar.students.create', compact('programs'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'program_id'      => ['required', 'integer', 'exists:programs,id'],
-            'full_name'       => ['required', 'string', 'max:255'],
-            'national_id'     => ['nullable', 'string', 'max:30', 'unique:students,national_id'],
-            'date_of_birth'   => ['required', 'date', 'before:today'],
-            'gender'          => ['required', 'in:male,female'],
-            'phone'           => ['required', 'string', 'max:20'],
+        $request->merge([
+            'email' => $request->filled('email')
+                ? Str::lower(trim((string) $request->input('email')))
+                : $request->input('email'),
+        ]);
 
-            // Contacts (Phase G4-ext)
+        $validated = $request->validate([
+            'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'full_name'  => ['required', 'string', 'max:255'],
+            'email'      => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('students', 'email'),
+                Rule::unique('users', 'email'),
+            ],
+            'national_id'   => ['nullable', 'string', 'max:30', 'unique:students,national_id'],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'gender'        => ['required', 'in:male,female'],
+            'phone'         => ['required', 'string', 'max:20'],
+
+            // Contacts
             'next_of_kin_name'  => ['nullable', 'string', 'max:255'],
             'next_of_kin_phone' => ['nullable', 'string', 'max:20'],
             'mother_name'       => ['nullable', 'string', 'max:255'],
@@ -90,41 +107,60 @@ class StudentController extends Controller
             $student,
             [],
             $student->only([
-                'student_number', 'program_id', 'status',
-                'finance_status', 'full_name', 'phone',
+                'student_number',
+                'program_id',
+                'status',
+                'finance_status',
+                'full_name',
+                'phone',
             ])
         );
 
         return redirect()->route('registrar.students.index')
-            ->with('success', 'ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø·Ø§Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­. Ø§Ù„Ø±Ù‚Ù… Ø§Ù„Ø¬Ø§Ù…Ø¹ÙŠ: ' . $student->student_number);
+            ->with('success', 'تم إنشاء الطالب بنجاح. الرقم الجامعي: ' . $student->student_number);
     }
 
     public function show(Student $student)
     {
         $student->load(['program', 'user', 'registrations.course', 'invoices']);
+
         return view('registrar.students.show', compact('student'));
     }
 
     public function edit(Student $student): View
     {
         $programs = Program::where('is_active', true)->orderBy('name')->get();
+
         return view('registrar.students.edit', compact('student', 'programs'));
     }
 
     public function update(Request $request, Student $student): RedirectResponse
     {
+        $request->merge([
+            'email' => $request->filled('email')
+                ? Str::lower(trim((string) $request->input('email')))
+                : $request->input('email'),
+        ]);
+
         $validated = $request->validate([
-            'program_id'      => ['required', 'integer', 'exists:programs,id'],
-            'full_name'       => ['required', 'string', 'max:255'],
-            'national_id'     => ['nullable', 'string', 'max:30', 'unique:students,national_id,' . $student->id],
-            'date_of_birth'   => ['required', 'date', 'before:today'],
-            'gender'          => ['required', 'in:male,female'],
-            'phone'           => ['required', 'string', 'max:20'],
-            'address'         => ['nullable', 'string', 'max:500'],
+            'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'full_name'  => ['required', 'string', 'max:255'],
+            'email'      => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('students', 'email')->ignore($student->id),
+                Rule::unique('users', 'email')->ignore($student->user_id),
+            ],
+            'national_id'   => ['nullable', 'string', 'max:30', 'unique:students,national_id,' . $student->id],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'gender'        => ['required', 'in:male,female'],
+            'phone'         => ['required', 'string', 'max:20'],
+            'address'       => ['nullable', 'string', 'max:500'],
             'enrollment_date' => ['required', 'date'],
             'status'          => ['required', 'in:active,graduated,suspended,withdrawn'],
 
-            // Contacts (Phase G4-ext)
+            // Contacts
             'next_of_kin_name'  => ['nullable', 'string', 'max:255'],
             'next_of_kin_phone' => ['nullable', 'string', 'max:20'],
             'mother_name'       => ['nullable', 'string', 'max:255'],
@@ -152,20 +188,44 @@ class StudentController extends Controller
             'finance_status'          => ['nullable', 'in:pending,paid,partial'],
         ]);
 
+        // لا نغيّر البريد الحالي إذا تُرك الحقل فارغاً.
+        $email = $validated['email'] ?? null;
+        unset($validated['email']);
+
         if ($request->hasFile('photo')) {
             if ($student->photo) {
                 Storage::disk('public')->delete($student->photo);
             }
+
             $validated['photo'] = $request->file('photo')->store('students/photos', 'public');
         }
 
         $fields = [
-            'program_id', 'national_id', 'phone', 'status', 'full_name',
-            'state', 'district', 'finance_status',
+            'program_id',
+            'national_id',
+            'phone',
+            'status',
+            'full_name',
+            'state',
+            'district',
+            'finance_status',
         ];
+
         $old = $student->only($fields);
 
-        $student->update($validated);
+        DB::transaction(function () use ($student, $validated, $email) {
+            $student->update($validated);
+
+            if ($email !== null && $email !== '') {
+                $student->email = $email;
+                $student->save();
+
+                $student->user?->update([
+                    'email' => $email,
+                ]);
+            }
+        });
+
         $new = $student->only($fields);
 
         app(AuditService::class)->log(
@@ -176,7 +236,7 @@ class StudentController extends Controller
         );
 
         return redirect()->route('registrar.students.show', $student)
-            ->with('success', 'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø·Ø§Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­');
+            ->with('success', 'تم تحديث بيانات الطالب بنجاح.');
     }
 
     public function destroy(Student $student): RedirectResponse
@@ -192,7 +252,7 @@ class StudentController extends Controller
         );
 
         return redirect()->route('registrar.students.index')
-            ->with('success', 'ØªÙ… Ø­Ø°Ù Ø§Ù„Ø·Ø§Ù„Ø¨ (Ù†Ù‚Ù„ Ø¥Ù„Ù‰ Ø§Ù„Ø£Ø±Ø´ÙŠÙ)');
+            ->with('success', 'تم نقل الطالب إلى الأرشيف بنجاح.');
     }
 
     public function restore(int $id): RedirectResponse
@@ -209,14 +269,14 @@ class StudentController extends Controller
         );
 
         return redirect()->route('registrar.students.index')
-            ->with('success', 'ØªÙ… Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ø·Ø§Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­');
+            ->with('success', 'تم استعادة الطالب بنجاح.');
     }
 
     public function forceDestroy(Request $request, int $id): RedirectResponse
     {
         if ($request->input('confirm') !== 'force') {
             return redirect()->route('registrar.students.index')
-                ->with('error', 'ÙŠØ¬Ø¨ ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø°Ù Ø§Ù„Ù†Ù‡Ø§Ø¦ÙŠ Ø¹Ø¨Ø± Ø¥Ø¶Ø§ÙØ© ?confirm=force');
+                ->with('error', 'يجب تأكيد الحذف النهائي بإضافة ?confirm=force إلى الرابط.');
         }
 
         $student = Student::withTrashed()->findOrFail($id);
@@ -236,6 +296,6 @@ class StudentController extends Controller
         );
 
         return redirect()->route('registrar.students.index')
-            ->with('success', 'ØªÙ… Ø§Ù„Ø­Ø°Ù Ø§Ù„Ù†Ù‡Ø§Ø¦ÙŠ Ù„Ù„Ø·Ø§Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­');
+            ->with('success', 'تم الحذف النهائي للطالب بنجاح.');
     }
 }
