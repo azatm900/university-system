@@ -1,0 +1,45 @@
+name: Run Render Database Migration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, mbstring, xml, zip, gd, intl, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Verify migration file
+        run: |
+          test -f database/migrations/2026_12_08_111035_add_student_email_and_user_password_change_flag.php
+
+      - name: Run the specific migration
+        env:
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.RENDER_DATABASE_URL }}
+          APP_ENV: production
+          APP_DEBUG: 'false'
+        run: |
+          php artisan migrate --database=pgsql --path=database/migrations/2026_12_08_111035_add_student_email_and_user_password_change_flag.php --force
