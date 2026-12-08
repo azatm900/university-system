@@ -27,6 +27,14 @@
                 </div>
 
                 <div>
+                    <label class="block text-sm font-semibold mb-1">البريد الإلكتروني</label>
+                    <input type="email" name="email" value="{{ old('email', $student->email) }}"
+                           autocomplete="email" dir="ltr" placeholder="name@example.com"
+                           class="input w-full">
+                    <p class="text-xs text-slate-500 mt-1">اختياري للطلاب القدامى. اتركه فارغاً إذا لم ترغب في تغييره.</p>
+                    @error('email')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
                     <label class="block text-sm font-semibold mb-1">{{ __('students.fields.program') }} *</label>
                     <select name="program_id" required class="input w-full">
                         @foreach (($programs ?? \App\Models\Program::all()) as $pr)

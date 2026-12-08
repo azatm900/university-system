@@ -21,6 +21,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'must_change_password',
     ];
 
     protected $hidden = [
@@ -31,14 +32,16 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'role'              => UserRole::class,
-            'is_active'         => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'password'            => 'hashed',
+            'role'                => UserRole::class,
+            'is_active'           => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 
-    // ─── Relations ─────────────────────────────────────────
+    // Relations
+
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
@@ -54,7 +57,13 @@ class User extends Authenticatable
         return $this->hasMany(AuditLog::class);
     }
 
-    // ─── Scopes ────────────────────────────────────────────
+    public function financeManagerAssignment(): HasOne
+    {
+        return $this->hasOne(FinanceManagerAssignment::class, 'user_id');
+    }
+
+    // Scopes
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

@@ -20,6 +20,7 @@ class StudentTranscriptExport implements FromCollection, WithHeadings, WithStyle
     {
         return $this->student->results()
             ->with('registration.course', 'registration.semester')
+            ->published()
             ->orderByDesc('created_at')
             ->get()
             ->map(function ($r) {

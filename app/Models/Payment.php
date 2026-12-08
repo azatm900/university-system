@@ -20,6 +20,8 @@ class Payment extends Model
         'reference_number',
         'received_by',
         'notes',
+        'receipt_image',
+        'installment_no',
     ];
 
     protected function casts(): array

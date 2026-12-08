@@ -10,7 +10,7 @@
             theme: {
                 extend: {
                     colors: {
-                        maroon: { 50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b' },,,,
+                        maroon: { 50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b' },
                         gold: { 400:'#d4af37', 500:'#c5a028' },
                     },
                     fontFamily: { sans: ['Cairo', 'sans-serif'] },
@@ -125,14 +125,14 @@
                     @csrf
 
                     <div>
-                        <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني</label>
+                        <label for="login" class="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني أو الرقم الجامعي</label>
                         <div class="relative input-focus rounded-xl border border-gray-300 bg-white">
                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
                             </div>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                            <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus autocomplete="username"
                                    class="w-full py-3 pr-10 pl-4 bg-transparent border-none outline-none text-gray-800 placeholder-gray-400 rounded-xl"
-                                   placeholder="name@university.edu">
+                                   placeholder="البريد الإلكتروني أو الرقم الجامعي">
                         </div>
                     </div>
 

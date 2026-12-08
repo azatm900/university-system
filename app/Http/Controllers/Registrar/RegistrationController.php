@@ -16,38 +16,74 @@ class RegistrationController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Registration::with(['student.user', 'course', 'semester']);
+        $query = Registration::with([
+            'student.user',
+            'student.program',
+            'course.program',
+            'semester',
+        ]);
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+
+            $query->whereHas('student', function ($studentQuery) use ($search) {
+                $studentQuery->where(function ($q) use ($search) {
+                    $q->where('student_number', 'like', "%{$search}%")
+                        ->orWhere('full_name', 'like', "%{$search}%");
+                });
+            });
+        }
 
         if ($request->filled('student_id')) {
             $query->where('student_id', $request->input('student_id'));
         }
+
         if ($request->filled('course_id')) {
             $query->where('course_id', $request->input('course_id'));
         }
+
         if ($request->filled('semester_id')) {
             $query->where('semester_id', $request->input('semester_id'));
         }
+
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
 
         $registrations = $query->latest()->paginate(20)->withQueryString();
 
-        $students  = Student::with('user')->orderBy('id')->get();
-        $courses   = Course::orderBy('code')->get();
+        $students = Student::with(['user', 'program'])
+            ->orderBy('id')
+            ->get();
+
+        $courses = Course::with('program')
+            ->orderBy('code')
+            ->get();
+
         $semesters = Semester::orderByDesc('start_date')->get();
 
-        return view('registrar.registrations.index',
-            compact('registrations', 'students', 'courses', 'semesters'));
+        return view(
+            'registrar.registrations.index',
+            compact('registrations', 'students', 'courses', 'semesters')
+        );
     }
 
     public function create(): View
     {
-        $students  = Student::with('user')->orderBy('id')->get();
-        $courses   = Course::orderBy('code')->get();
+        $students = Student::with(['user', 'program'])
+            ->orderBy('id')
+            ->get();
+
+        $courses = Course::with('program')
+            ->orderBy('code')
+            ->get();
+
         $semesters = Semester::orderByDesc('start_date')->get();
-        return view('registrar.registrations.create',
-            compact('students', 'courses', 'semesters'));
+
+        return view(
+            'registrar.registrations.create',
+            compact('students', 'courses', 'semesters')
+        );
     }
 
     public function store(Request $request): RedirectResponse
@@ -79,7 +115,13 @@ class RegistrationController extends Controller
             'created',
             $registration,
             [],
-            $registration->only(['student_id','course_id','semester_id','registered_at','status'])
+            $registration->only([
+                'student_id',
+                'course_id',
+                'semester_id',
+                'registered_at',
+                'status',
+            ])
         );
 
         return redirect()->route('registrar.registrations.index')
@@ -88,17 +130,26 @@ class RegistrationController extends Controller
 
     public function show(Registration $registration): View
     {
-        $registration->load(['student.user', 'course.program', 'semester', 'result']);
+        $registration->load([
+            'student.user',
+            'course.program',
+            'semester',
+            'result',
+        ]);
+
         return view('registrar.registrations.show', compact('registration'));
     }
 
     public function edit(Registration $registration): View
     {
-        $students  = Student::with('user')->orderBy('id')->get();
-        $courses   = Course::orderBy('code')->get();
+        $students = Student::with('user')->orderBy('id')->get();
+        $courses = Course::orderBy('code')->get();
         $semesters = Semester::orderByDesc('start_date')->get();
-        return view('registrar.registrations.edit',
-            compact('registration', 'students', 'courses', 'semesters'));
+
+        return view(
+            'registrar.registrations.edit',
+            compact('registration', 'students', 'courses', 'semesters')
+        );
     }
 
     public function update(Request $request, Registration $registration): RedirectResponse
@@ -113,7 +164,10 @@ class RegistrationController extends Controller
 
         if ($currentStatus !== 'registered') {
             return redirect()->route('registrar.registrations.index')
-                ->with('error', 'لا يمكن تعديل تسجيل غير "مسجل". التسجيلات المكتملة أو المسحوبة غير قابلة للتعديل.');
+                ->with(
+                    'error',
+                    'لا يمكن تعديل تسجيل غير مسجل. التسجيلات المكتملة أو المسحوبة غير قابلة للتعديل.'
+                );
         }
 
         if ($validated['status'] === 'registered') {
@@ -122,10 +176,19 @@ class RegistrationController extends Controller
         }
 
         $old = ['status' => $currentStatus];
-        $registration->update(['status' => $validated['status']]);
+
+        $registration->update([
+            'status' => $validated['status'],
+        ]);
+
         $new = ['status' => $validated['status']];
 
-        app(AuditService::class)->log('updated', $registration, $old, $new);
+        app(AuditService::class)->log(
+            'updated',
+            $registration,
+            $old,
+            $new
+        );
 
         return redirect()->route('registrar.registrations.index')
             ->with('success', 'تم تحديث حالة التسجيل');
@@ -133,10 +196,21 @@ class RegistrationController extends Controller
 
     public function destroy(Registration $registration): RedirectResponse
     {
-        $old = $registration->only(['student_id','course_id','semester_id','status']);
+        $old = $registration->only([
+            'student_id',
+            'course_id',
+            'semester_id',
+            'status',
+        ]);
+
         $registration->delete();
 
-        app(AuditService::class)->log('deleted', $registration, $old, []);
+        app(AuditService::class)->log(
+            'deleted',
+            $registration,
+            $old,
+            []
+        );
 
         return redirect()->route('registrar.registrations.index')
             ->with('success', 'تم حذف التسجيل نهائياً');

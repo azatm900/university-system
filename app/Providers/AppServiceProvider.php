@@ -18,13 +18,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('login', function (Request $request) {
-            $email = Str::lower(trim((string) $request->input('email')));
-            $emailKey = $email !== ''
-                ? $email
+            $identifier = Str::lower(trim((string) $request->input('login')));
+            $loginKey = $identifier !== ''
+                ? $identifier
                 : 'missing:' . $request->ip();
 
             return [
-                Limit::perMinute(5)->by('login-email:' . $emailKey),
+                Limit::perMinute(5)->by('login-identifier:' . $loginKey),
                 Limit::perMinute(30)->by('login-ip:' . $request->ip()),
             ];
         });
