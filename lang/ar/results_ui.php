@@ -60,7 +60,7 @@ return [
     'sheet_print_title' => 'كشف الدرجات',
     'sheet_print' => 'طباعة / PDF',
     'sheet_new_filter' => 'إعداد كشف جديد',
-    'sheet_university' => 'كلية الإمارات للعلوم والتكنولوجيا',
+'sheet_university' => 'جامعة العلوم الصحية',
     'sheet_specialization' => 'التخصص',
     'sheet_signature' => 'التوقيع',
     'sheet_coursework' => 'أعمال السنة',

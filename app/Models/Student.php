@@ -19,6 +19,7 @@ class Student extends Model
         // Core fields
         'user_id',
         'program_id',
+        'batch_id',
         'level',
         'student_number',
         'email',
@@ -87,6 +88,11 @@ class Student extends Model
         return $this->belongsTo(Program::class);
     }
 
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(Batch::class);
+    }
+
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
@@ -107,6 +113,21 @@ class Student extends Model
             'id',
             'id'
         );
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function idCards(): HasMany
+    {
+        return $this->hasMany(StudentIdCard::class);
+    }
+
+    public function idCardReplacementRequests(): HasMany
+    {
+        return $this->hasMany(StudentIdCardReplacementRequest::class);
     }
 
     // Scopes
@@ -142,7 +163,7 @@ class Student extends Model
     {
         return match ($this->finance_status) {
             'paid'    => 'Ù…Ø¯ÙÙˆØ¹',
-            'partial' => 'Ù…Ø¯ÙÙˆØ¹ Ø¬Ø²Ø¦ÙŠÙ‹Ø§',
+            'partial' => 'Ù…Ø¯ÙÙˆØ¹ Ø¬Ø²Ø¦ÙŠØ§Ù‹',
             'waived'  => 'Ù…Ø¹ÙÙ‰',
             default   => 'Ù…Ø¹Ù„Ù‚',
         };
@@ -155,11 +176,8 @@ class Student extends Model
 
     public function getDisplayNameAttribute(): string
     {
-        return filled($this->full_name) ? $this->full_name : ($this->user?->name ?? 'â€”');
-    }
-
-    public function attendances(): HasMany
-    {
-        return $this->hasMany(Attendance::class);
+        return filled($this->full_name)
+            ? $this->full_name
+            : ($this->user?->name ?? 'â€”');
     }
 }

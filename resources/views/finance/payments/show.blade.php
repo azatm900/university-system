@@ -38,7 +38,7 @@
         </div>
         <div>
             <p class="text-sm text-gray-500">{{ __('payments.fields.payment_date') }}</p>
-            <p class="font-medium">{{ $payment->payment_date?->format('Y-m-d') ?? '-' }}</p>
+            <p class="font-medium">{{ $payment->payment_date ? \Illuminate\Support\Carbon::parse($payment->payment_date)->format('Y-m-d') : '-' }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">{{ __('payments.fields.method') }}</p>

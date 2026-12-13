@@ -17,10 +17,14 @@ class FileNumberService
     public function nextStudentNumber(Program $program, ?int $year = null): string
     {
         $year ??= (int) now()->format('Y');
+
         return $this->generate(
-            type:   'student',
-            tokens: ['YEAR' => $year, 'PROGRAM_CODE' => $this->codeFor($program->code ?? $program->name)],
-            model:  Student::class,
+            type: 'student',
+            tokens: [
+                'YEAR' => $year,
+                'PROGRAM_CODE' => $this->codeFor($program->code ?? $program->name),
+            ],
+            model: Student::class,
             column: 'student_number',
         );
     }
@@ -28,10 +32,14 @@ class FileNumberService
     public function nextInvoiceNumber(Semester $semester, ?int $year = null): string
     {
         $year ??= (int) now()->format('Y');
+
         return $this->generate(
-            type:   'invoice',
-            tokens: ['YEAR' => $year, 'SEMESTER_CODE' => $this->codeFor($semester->code ?? $semester->name)],
-            model:  Invoice::class,
+            type: 'invoice',
+            tokens: [
+                'YEAR' => $year,
+                'SEMESTER_CODE' => $this->codeFor($semester->code ?? $semester->name),
+            ],
+            model: Invoice::class,
             column: 'invoice_number',
         );
     }
@@ -39,61 +47,134 @@ class FileNumberService
     public function nextReceiptNumber(?int $year = null): string
     {
         $year ??= (int) now()->format('Y');
+
         return $this->generate(
-            type:   'receipt',
+            type: 'receipt',
             tokens: ['YEAR' => $year],
-            model:  Payment::class,
+            model: Payment::class,
             column: 'receipt_number',
         );
     }
 
-    public function generate(string $type, array $tokens, string $model, string $column): string
-    {
+    public function generate(
+        string $type,
+        array $tokens,
+        string $model,
+        string $column
+    ): string {
         $format = $this->settings->get("file_number.{$type}_format");
+
         if (! $format) {
-            throw new RuntimeException("No format configured for [file_number.{$type}_format].");
+            throw new RuntimeException(
+                "No format configured for [file_number.{$type}_format]."
+            );
         }
 
         $template = $format;
+
         foreach ($tokens as $name => $value) {
-            $template = str_replace('{' . $name . '}', (string) $value, $template);
+            $template = str_replace(
+                '{' . $name . '}',
+                (string) $value,
+                $template
+            );
         }
 
-        if (! preg_match('/\{SEQ(?::(\d+))?\}/', $template, $m)) {
+        if (! preg_match('/\{SEQ(?::(\d+))?\}/', $template, $matches)) {
             return $template;
         }
 
-        $pad      = (int) ($m[1] ?? 4);
-        $seqToken = $m[0];
-        $seqPos   = strpos($template, $seqToken);
-        if ($seqPos === false) return $template;
+        $pad = (int) ($matches[1] ?? 4);
+        $seqToken = $matches[0];
+        $seqPosition = strpos($template, $seqToken);
 
-        $prefix = substr($template, 0, $seqPos);
-        $suffix = substr($template, $seqPos + strlen($seqToken));
+        if ($seqPosition === false) {
+            return $template;
+        }
 
-        return DB::transaction(function () use ($model, $column, $prefix, $suffix, $pad) {
-            $last = $model::query()
-                ->where($column, 'like', $prefix . '%' . $suffix)
-                ->orderByDesc($column)
-                ->lockForUpdate()
-                ->value($column);
+        $prefix = substr($template, 0, $seqPosition);
+        $suffix = substr(
+            $template,
+            $seqPosition + strlen($seqToken)
+        );
 
-            $next = 1;
-            if ($last) {
-                $middle = substr($last, strlen($prefix));
-                if ($suffix !== '') $middle = substr($middle, 0, -strlen($suffix));
-                $next = ((int) $middle) + 1;
+        return DB::transaction(function () use (
+            $model,
+            $column,
+            $prefix,
+            $suffix,
+            $pad
+        ) {
+            $query = $model::query();
+
+            // تضمين السجلات المحذوفة منطقياً إن كان الموديل يدعم SoftDeletes.
+            if (method_exists($model, 'bootSoftDeletes')) {
+                $query->withTrashed();
             }
 
-            return $prefix . str_pad((string) $next, $pad, '0', STR_PAD_LEFT) . $suffix;
-        });
+            $numbers = $query
+                ->where($column, 'like', $prefix . '%' . $suffix)
+                ->lockForUpdate()
+                ->pluck($column);
+
+            $maxSequence = 0;
+
+            foreach ($numbers as $number) {
+                $number = (string) $number;
+
+                if (! str_starts_with($number, $prefix)) {
+                    continue;
+                }
+
+                if ($suffix !== '' && ! str_ends_with($number, $suffix)) {
+                    continue;
+                }
+
+                $middleLength = strlen($number)
+                    - strlen($prefix)
+                    - strlen($suffix);
+
+                if ($middleLength <= 0) {
+                    continue;
+                }
+
+                $middle = substr(
+                    $number,
+                    strlen($prefix),
+                    $middleLength
+                );
+
+                if (! ctype_digit($middle)) {
+                    continue;
+                }
+
+                $maxSequence = max($maxSequence, (int) $middle);
+            }
+
+            $next = $maxSequence + 1;
+
+            return $prefix
+                . str_pad((string) $next, $pad, '0', STR_PAD_LEFT)
+                . $suffix;
+        }, 3);
     }
 
     protected function codeFor(?string $value): string
     {
         $value = trim((string) $value);
-        if ($value === '') return 'GEN';
-        $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $value), 0, 4));
+
+        if ($value === '') {
+            return 'GEN';
+        }
+
+        $code = strtoupper(
+            substr(
+                preg_replace('/[^A-Za-z0-9]/', '', $value),
+                0,
+                4
+            )
+        );
+
         return $code !== '' ? $code : 'GEN';
     }
 }

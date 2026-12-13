@@ -51,7 +51,7 @@
         </div>
         <div>
             <p class="text-sm text-gray-500">{{ __('invoices.fields.due_date') }}</p>
-            <p class="font-medium">{{ $invoice->due_date?->format('Y-m-d') ?? '-' }}</p>
+            <p class="font-medium">{{ $invoice->due_date ? \Illuminate\Support\Carbon::parse($invoice->due_date)->format('Y-m-d') : '-' }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">{{ __('invoices.fields.total') }}</p>

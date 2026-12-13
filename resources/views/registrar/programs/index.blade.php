@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', __('programs.title'))
@@ -30,17 +31,19 @@
         />
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-        <div class="flex flex-col gap-2 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+        <div class="flex flex-col gap-2 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h3 class="font-bold text-gray-900">{{ __('programs.title') }}</h3>
-                <p class="mt-1 text-sm text-gray-500">{{ __('programs.program_count') }}: {{ $programs->total() }}</p>
+                <h3 class="font-bold text-[var(--text)]">{{ __('programs.title') }}</h3>
+                <p class="mt-1 text-sm text-[var(--text-muted)]">
+                    {{ __('programs.program_count') }}: {{ $programs->total() }}
+                </p>
             </div>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full min-w-[850px] text-sm">
-                <thead class="bg-gray-50 text-xs font-semibold text-gray-600">
+                <thead class="bg-[var(--surface-2)] text-xs font-semibold text-[var(--text-muted)]">
                     <tr>
                         <th class="px-4 py-4 text-start">#</th>
                         <th class="px-4 py-4 text-start">{{ __('programs.code') }}</th>
@@ -53,63 +56,87 @@
                         <th class="px-4 py-4 text-center">{{ __('programs.actions') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+
+                <tbody class="divide-y divide-[var(--border)]">
                     @forelse($programs as $prog)
                         @php
                             $degreeValue = $prog->degree_level instanceof \BackedEnum
                                 ? $prog->degree_level->value
                                 : $prog->degree_level;
                         @endphp
-                        <tr class="transition hover:bg-gray-50">
-                            <td class="px-4 py-4 text-gray-500">{{ $prog->id }}</td>
+
+                        <tr class="text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]">
+                            <td class="px-4 py-4 text-[var(--text-muted)]">
+                                {{ $prog->id }}
+                            </td>
+
                             <td class="px-4 py-4">
-                                <span class="rounded-lg bg-gray-100 px-2.5 py-1 font-mono text-xs font-bold text-gray-700">
+                                <span class="rounded-lg bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--text)]">
                                     {{ $prog->code }}
                                 </span>
                             </td>
+
                             <td class="px-4 py-4">
-                                <div class="font-semibold text-gray-900">{{ $prog->name }}</div>
+                                <div class="font-semibold text-[var(--text)]">
+                                    {{ $prog->name }}
+                                </div>
                                 @if($prog->name_en)
-                                    <div class="mt-1 text-xs text-gray-500">{{ $prog->name_en }}</div>
+                                    <div class="mt-1 text-xs text-[var(--text-muted)]">
+                                        {{ $prog->name_en }}
+                                    </div>
                                 @endif
                             </td>
-                            <td class="px-4 py-4 text-gray-700">
+
+                            <td class="px-4 py-4 text-[var(--text)]">
                                 {{ __('programs.' . ($degreeValue ?? 'not_specified')) }}
                             </td>
-                            <td class="px-4 py-4 text-center tabular-nums">
+
+                            <td class="px-4 py-4 text-center tabular-nums text-[var(--text)]">
                                 {{ $prog->duration_years }} {{ __('programs.years') }}
                             </td>
-                            <td class="px-4 py-4 text-center tabular-nums">{{ $prog->courses_count }}</td>
-                            <td class="px-4 py-4 text-center tabular-nums">{{ $prog->students_count }}</td>
+
+                            <td class="px-4 py-4 text-center tabular-nums text-[var(--text)]">
+                                {{ $prog->courses_count }}
+                            </td>
+
+                            <td class="px-4 py-4 text-center tabular-nums text-[var(--text)]">
+                                {{ $prog->students_count }}
+                            </td>
+
                             <td class="px-4 py-4 text-center">
                                 @if($prog->is_active)
-                                    <span class="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                                    <span class="inline-flex items-center rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
                                         {{ __('programs.active') }}
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+                                    <span class="inline-flex items-center rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-400">
                                         {{ __('programs.inactive') }}
                                     </span>
                                 @endif
                             </td>
+
                             <td class="px-4 py-4">
                                 <div class="flex items-center justify-center gap-2">
                                     <a href="{{ route('registrar.programs.show', $prog) }}"
-                                       class="rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+                                       class="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                                        title="{{ __('programs.view') }}">
                                         <x-icon name="eye" class="h-4 w-4" />
                                     </a>
+
                                     <a href="{{ route('registrar.programs.edit', $prog) }}"
-                                       class="rounded-lg p-2 text-primary-700 transition hover:bg-primary-50"
+                                       class="rounded-lg p-2 text-primary-700 transition hover:bg-primary-500/10 dark:text-primary-400"
                                        title="{{ __('programs.edit') }}">
                                         <x-icon name="pencil" class="h-4 w-4" />
                                     </a>
-                                    <form action="{{ route('registrar.programs.destroy', $prog) }}" method="POST"
+
+                                    <form action="{{ route('registrar.programs.destroy', $prog) }}"
+                                          method="POST"
                                           onsubmit="return confirm(@js(__('programs.confirm_delete')))">
                                         @csrf
                                         @method('DELETE')
+
                                         <button type="submit"
-                                                class="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
+                                                class="rounded-lg p-2 text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
                                                 title="{{ __('programs.delete') }}">
                                             <x-icon name="trash-2" class="h-4 w-4" />
                                         </button>
@@ -120,12 +147,16 @@
                     @empty
                         <tr>
                             <td colspan="9" class="px-6 py-14 text-center">
-                                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
+                                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-[var(--text-muted)]">
                                     <x-icon name="graduation-cap" class="h-7 w-7" />
                                 </div>
-                                <p class="mt-4 font-semibold text-gray-700">{{ __('programs.no_programs') }}</p>
+
+                                <p class="mt-4 font-semibold text-[var(--text)]">
+                                    {{ __('programs.no_programs') }}
+                                </p>
+
                                 <a href="{{ route('registrar.programs.create') }}"
-                                   class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary-700 hover:underline">
+                                   class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-400">
                                     <x-icon name="plus" class="h-4 w-4" />
                                     {{ __('programs.add') }}
                                 </a>
@@ -137,7 +168,7 @@
         </div>
 
         @if($programs->hasPages())
-            <div class="border-t border-gray-100 px-5 py-4">
+            <div class="border-t border-[var(--border)] px-5 py-4">
                 {{ $programs->links() }}
             </div>
         @endif

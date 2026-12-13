@@ -41,6 +41,11 @@ class Program extends Model
         return $this->hasMany(Student::class);
     }
 
+    public function batches(): HasMany
+    {
+        return $this->hasMany(Batch::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

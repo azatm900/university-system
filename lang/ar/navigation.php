@@ -1,4 +1,6 @@
+
 <?php
+
 return [
     'dashboard' => 'الرئيسية',
     'admin_group' => 'الإدارة',
@@ -7,6 +9,7 @@ return [
     'registrar_group' => 'التسجيل',
     'students' => 'الطلاب',
     'programs' => 'البرامج',
+    'batches' => 'الدفعات الدراسية',
     'courses' => 'المقررات',
     'registrations' => 'التسجيلات',
     'finance_group' => 'المالية',
@@ -30,4 +33,5 @@ return [
     'my_info' => 'معلوماتي',
     'my_profile' => 'ملفي الشخصي',
     'role' => 'الدور',
+    'semesters' => 'الفصول الدراسية',
 ];
