@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Registrar;
 
 use App\Http\Controllers\Controller;
 use App\Models\Program;
+use App\Models\Batch;
 use App\Models\Student;
 use App\Services\AuditService;
 use App\Services\FileNumberService;
@@ -49,9 +50,18 @@ class StudentController extends Controller
 
     public function create(): View
     {
-        $programs = Program::where('is_active', true)->orderBy('name')->get();
+        $programs = Program::where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
-        return view('registrar.students.create', compact('programs'));
+        $batches = Batch::where('is_active', true)
+            ->whereHas('program', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('registrar.students.create', compact('programs', 'batches'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -64,6 +74,14 @@ class StudentController extends Controller
 
         $validated = $request->validate([
             'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'batch_id' => [
+                'required',
+                'integer',
+                Rule::exists('batches', 'id')
+                    ->where('program_id', $request->input('program_id'))
+                    ->where('is_active', true)
+                    ->whereNull('deleted_at'),
+            ],
             'full_name'  => ['required', 'string', 'max:255'],
             'email'      => [
                 'required',
@@ -109,6 +127,7 @@ class StudentController extends Controller
             $student->only([
                 'student_number',
                 'program_id',
+                'batch_id',
                 'status',
                 'finance_status',
                 'full_name',

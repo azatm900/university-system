@@ -148,12 +148,12 @@
     <div class="t-row"><span>رقم النظام</span><span>{{ $student->student_number }}</span></div>
     <div class="t-row"><span>الفاتورة</span><span>{{ $invoice->invoice_number }}</span></div>
     <div class="t-line"></div>
-    <div class="t-amount">{{ number_format($payment->amount, 2) }}ج.س</div>
+    <div class="t-amount">{{ number_format((float) $payment->amount, 2) }}ج.س</div>
     <div class="t-small">المبلغ المدفوع</div>
     <div class="t-line"></div>
-    <div class="t-row"><span>إجمالي الفاتورة</span><span>{{ number_format($invoice->total, 2) }}</span></div>
-    <div class="t-row"><span>المدفوع بعد الدفعة</span><span>{{ number_format($totalPaid, 2) }}</span></div>
-    <div class="t-row"><span>المتبقي</span><span>{{ number_format($remaining, 2) }}</span></div>
+    <div class="t-row"><span>إجمالي الفاتورة</span><span>{{ number_format((float) $invoice->total, 2) }}</span></div>
+    <div class="t-row"><span>المدفوع بعد الدفعة</span><span>{{ number_format((float) $totalPaid, 2) }}</span></div>
+    <div class="t-row"><span>المتبقي</span><span>{{ number_format((float) $remaining, 2) }}</span></div>
     <div class="t-row"><span>طريقة الدفع</span><span>{{ $payment->method?->label() ?? $payment->method }}</span></div>
     @if($payment->reference_number)
         <div class="t-row"><span>رقم العملية</span><span>{{ $payment->reference_number }}</span></div>

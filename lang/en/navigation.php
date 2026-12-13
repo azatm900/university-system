@@ -1,4 +1,6 @@
+
 <?php
+
 return [
     'dashboard' => 'Dashboard',
     'admin_group' => 'Administration',
@@ -7,6 +9,7 @@ return [
     'registrar_group' => 'Registrar',
     'students' => 'Students',
     'programs' => 'Programs',
+    'batches' => 'Academic Batches',
     'courses' => 'Courses',
     'registrations' => 'Registrations',
     'finance_group' => 'Finance',
@@ -27,8 +30,8 @@ return [
     'toggle_theme' => 'Dark/Light mode',
     'language' => 'Language',
     'edit_profile' => 'Profile',
-
     'my_info' => 'My Info',
     'my_profile' => 'My Profile',
     'role' => 'Role',
+    'semesters' => 'Semesters',
 ];

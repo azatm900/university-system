@@ -1,5 +1,8 @@
+
 @extends('layouts.app')
+
 @section('title', 'الإعدادات')
+
 @section('content')
 
 @php
@@ -32,82 +35,334 @@
         'file_number.receipt_format' => 'تنسيق رقم الإيصال',
     ];
 
-    $groupColors = [
-        'app' => ['#3b82f6', '#dbeafe'],
-        'academic' => ['#10b981', '#d1fae5'],
-        'finance' => ['#f59e0b', '#fef3c7'],
-        'gpa' => ['#8b5cf6', '#ede9fe'],
-        'file_number' => ['#64748b', '#f1f5f9'],
-        'general' => ['#0f172a', '#e2e8f0'],
+    $groupIcons = [
+        'app' => 'cog-6-tooth',
+        'academic' => 'academic-cap',
+        'finance' => 'banknotes',
+        'gpa' => 'chart-bar',
+        'file_number' => 'document-text',
+        'general' => 'adjustments-horizontal',
+    ];
+
+    $groupAccents = [
+        'app' => '#0d9488',
+        'academic' => '#0d9488',
+        'finance' => '#0d9488',
+        'gpa' => '#0d9488',
+        'file_number' => '#0d9488',
+        'general' => '#0d9488',
     ];
 @endphp
 
-<div class="space-y-6 animate-fade-in max-w-6xl mx-auto">
-    
+<div class="admin-settings-page container mx-auto max-w-6xl p-4 sm:p-6" dir="rtl">
+
+    <style>
+        .admin-settings-page {
+            color: var(--text);
+        }
+
+        .admin-settings-page .settings-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .admin-settings-page .settings-header-icon {
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: .65rem;
+            background: var(--surface-2);
+            color: #0d9488;
+        }
+
+        .admin-settings-page .settings-description,
+        .admin-settings-page .muted {
+            color: var(--text-muted);
+        }
+
+        .admin-settings-page .group-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            overflow: hidden;
+        }
+
+        .admin-settings-page .group-header {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            padding: 1rem 1.25rem;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-settings-page .group-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: .6rem;
+            color: #0d9488;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .admin-settings-page .group-count {
+            margin-right: auto;
+            color: var(--text-muted);
+            font-size: .75rem;
+            white-space: nowrap;
+        }
+
+        .admin-settings-page .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .admin-settings-page table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: collapse;
+        }
+
+        .admin-settings-page thead {
+            background: var(--surface);
+        }
+
+        .admin-settings-page th {
+            padding: .8rem 1.25rem;
+            color: var(--text-muted);
+            font-size: .75rem;
+            font-weight: 700;
+            text-align: right;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-settings-page td {
+            padding: .9rem 1.25rem;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .admin-settings-page tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-settings-page tbody tr {
+            transition: background-color .15s ease;
+        }
+
+        .admin-settings-page tbody tr:hover {
+            background: var(--surface-2);
+        }
+
+        .admin-settings-page .setting-name {
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .admin-settings-page .setting-key {
+            display: inline-block;
+            margin-top: .35rem;
+            padding: .2rem .45rem;
+            border-radius: .3rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: .7rem;
+            direction: ltr;
+            text-align: left;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-settings-page .setting-value {
+            display: inline-block;
+            max-width: 260px;
+            padding: .4rem .65rem;
+            border-radius: .4rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: monospace;
+            font-size: .75rem;
+            overflow-wrap: anywhere;
+            direction: auto;
+        }
+
+        .admin-settings-page .logo-preview {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 5rem;
+            min-height: 3.5rem;
+            padding: .4rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: .5rem;
+        }
+
+        .admin-settings-page .logo-preview img {
+            max-height: 3rem;
+            max-width: 9rem;
+            object-fit: contain;
+        }
+
+        .admin-settings-page .edit-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            padding: .5rem .85rem;
+            border-radius: .4rem;
+            background: #0d9488;
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background-color .2s ease;
+        }
+
+        .admin-settings-page .edit-button:hover {
+            background: #0f766e;
+        }
+
+        .admin-settings-page .empty-state {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .admin-settings-page {
+                padding-left: .75rem;
+                padding-right: .75rem;
+            }
+
+            .admin-settings-page .settings-header {
+                padding: 1rem;
+            }
+
+            .admin-settings-page .group-header {
+                padding: .85rem 1rem;
+            }
+
+            .admin-settings-page .group-count {
+                font-size: .7rem;
+            }
+        }
+    </style>
+
     {{-- رأس الصفحة --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
-        <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
-                <x-icon name="cog-6-tooth" :size="28" />
+    <div class="settings-header flex items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="settings-header-icon">
+                <x-icon name="cog-6-tooth" :size="25" />
             </div>
-            <div>
-                <h1 class="text-2xl font-bold text-slate-800">إعدادات النظام</h1>
-                <p class="text-sm text-slate-500 mt-1">تحكم في جميع إعدادات جامعة العلوم الصحية</p>
+
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl font-bold">
+                    إعدادات النظام
+                </h1>
+
+                <p class="settings-description text-xs sm:text-sm mt-1">
+                    التحكم في إعدادات جامعة العلوم الصحية
+                </p>
             </div>
         </div>
-        <div class="hidden sm:block text-right">
-            <div class="text-xs text-slate-400">مجموعات الإعدادات</div>
-            <div class="text-2xl font-bold text-blue-600">{{ count($groups) }}</div>
+
+        <div class="hidden sm:block text-left shrink-0">
+            <div class="muted text-xs mb-1">
+                مجموعات الإعدادات
+            </div>
+
+            <div class="text-2xl font-bold text-teal-600 tabular-nums">
+                {{ count($groups) }}
+            </div>
         </div>
     </div>
 
+    {{-- مجموعات الإعدادات --}}
     @forelse ($groups as $group => $items)
         @php
-            $colors = $groupColors[$group] ?? ['#64748b', '#f1f5f9'];
             $groupName = $groupNames[$group] ?? ucfirst($group);
+            $groupIcon = $groupIcons[$group] ?? 'adjustments-horizontal';
         @endphp
-        
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-300">
-            {{-- رأس المجموعة --}}
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3" style="background: linear-gradient(to left, {{ $colors[1] }}, transparent);">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-md" style="background-color: {{ $colors[0] }};">
-                    <x-icon name="{{ $group === 'app' ? 'cog-6-tooth' : ($group === 'academic' ? 'academic-cap' : ($group === 'finance' ? 'banknotes' : ($group === 'gpa' ? 'chart-bar' : 'document-text'))) }}" :size="20" />
+
+        <section class="group-card mb-5">
+
+            <div class="group-header">
+                <div class="group-icon">
+                    <x-icon :name="$groupIcon" :size="20" />
                 </div>
-                <h3 class="text-lg font-bold text-slate-800">{{ $groupName }}</h3>
-                <span class="mr-auto text-xs font-semibold px-3 py-1 rounded-full" style="background-color: {{ $colors[1] }}; color: {{ $colors[0] }};">
+
+                <h2 class="text-sm sm:text-base font-bold">
+                    {{ $groupName }}
+                </h2>
+
+                <span class="group-count">
                     {{ count($items) }} إعداد
                 </span>
             </div>
 
-            {{-- الجدول --}}
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm" style="min-width: 600px;">
-                    <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+            <div class="table-scroll">
+                <table>
+                    <thead>
                         <tr>
-                            <th class="px-6 py-3 text-right w-5/12">اسم الإعداد</th>
-                            <th class="px-6 py-3 text-center w-5/12">القيمة الحالية</th>
-                            <th class="px-6 py-3 text-center w-2/12">إجراء</th>
+                            <th class="w-5/12">اسم الإعداد</th>
+                            <th class="w-5/12 text-center">القيمة الحالية</th>
+                            <th class="w-2/12 text-center">الإجراء</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+
+                    <tbody>
                         @foreach ($items as $key => $value)
-                            <tr class="hover:bg-slate-50/50 transition-colors duration-150">
-                                <td class="px-6 py-4">
-                                    <div class="font-semibold text-slate-800">{{ $keyNames[$key] ?? $key }}</div>
-                                    <div class="text-[11px] text-slate-400 font-mono mt-1 bg-slate-100 inline-block px-2 py-0.5 rounded">{{ $key }}</div>
+                            <tr>
+                                <td>
+                                    <div class="setting-name">
+                                        {{ $keyNames[$key] ?? $key }}
+                                    </div>
+
+                                    <code class="setting-key">
+                                        {{ $key }}
+                                    </code>
                                 </td>
-                                <td class="px-6 py-4 text-center">
+
+                                <td class="text-center">
                                     @if ($key === 'app.logo' && $value)
-                                        <img src="{{ asset('storage/' . $value) }}" alt="Logo" class="h-12 w-auto rounded-lg border border-slate-200 bg-white p-1 shadow-sm inline-block">
+                                        <span class="logo-preview">
+                                            <img
+                                                src="{{ asset('storage/' . $value) }}"
+                                                alt="شعار النظام"
+                                            >
+                                        </span>
                                     @else
-                                        <span class="inline-block bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-mono text-xs border border-slate-200">
+                                        <span class="setting-value">
                                             {{ $value ?: 'غير محدد' }}
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-center">
-                                    <a href="{{ route('admin.settings.edit', $key) }}" class="inline-flex items-center gap-2 px-4 py-2 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5" style="background-color: {{ $colors[0] }};">
-                                        <x-icon name="pencil" :size="14" /> تعديل
+
+                                <td class="text-center">
+                                    <a
+                                        href="{{ route('admin.settings.edit', $key) }}"
+                                        class="edit-button"
+                                    >
+                                        <x-icon name="pencil" :size="14" />
+                                        تعديل
                                     </a>
                                 </td>
                             </tr>
@@ -115,12 +370,18 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+
+        </section>
+
     @empty
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
-            <x-icon name="inbox" :size="48" class="mx-auto text-slate-300 mb-3" />
-            <p class="text-slate-500">لا توجد إعدادات.</p>
+        <div class="empty-state">
+            <x-icon name="inbox" :size="42" class="mx-auto mb-3" />
+
+            <p class="font-medium">
+                لا توجد إعدادات.
+            </p>
         </div>
     @endforelse
+
 </div>
 @endsection

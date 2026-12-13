@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role'   => \App\Http\Middleware\EnsureUserRole::class,
             'active' => \App\Http\Middleware\EnsureActiveUser::class,
+            'finance.manager' => \App\Http\Middleware\EnsureFinanceManager::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

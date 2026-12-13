@@ -7,6 +7,7 @@ use App\Models\FinanceManagerAssignment;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -109,7 +110,7 @@ class FinanceManagerService
                 $assignment->id = 1;
                 $assignment->user_id = $lockedManager->id;
                 $assignment->assigned_by = $lockedActor->id;
-                $assignment->assigned_at = now();
+                $assignment->assigned_at = Carbon::now();
                 $assignment->save();
 
                 // Audit is mandatory: failure rolls back the assignment.

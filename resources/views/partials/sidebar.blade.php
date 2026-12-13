@@ -1,66 +1,154 @@
+
 @php
     $user = auth()->user();
     $role = $user?->role?->value ?? 'guest';
 
+    // تحديد مدير المالية من خلال سجل التعيين
+    $isFinanceManager = $role === 'finance'
+        && $user?->financeManagerAssignment()->exists();
+
+    // رابط لوحة التحكم حسب الدور
+    if ($role === 'registrar') {
+        $dashboardRoute = 'registrar.employee.dashboard';
+    } elseif ($role === 'finance' && !$isFinanceManager) {
+        $dashboardRoute = 'finance.employee.dashboard';
+    } else {
+        $dashboardRoute = 'dashboard';
+    }
+
+    $feeSchedulesLabel = app()->getLocale() === 'ar'
+        ? 'لوائح الرسوم'
+        : 'Fee schedules';
+
     // ============================================================
-    // MENU CONFIG — per role
+    // ADMIN MENU
     // ============================================================
 
-    // Admin: full ordered menu (per user request)
     $adminMenu = [
-        // 1. التسجيل
         ['route'=>'registrar.registrations.index','key'=>'registrations','icon'=>'clipboard','match'=>'registrar.registrations.*'],
-        // 2. المالية
         ['route'=>'finance.invoices.index','key'=>'invoices','icon'=>'receipt','match'=>'finance.invoices.*'],
         ['route'=>'finance.payments.index','key'=>'payments','icon'=>'wallet','match'=>'finance.payments.*'],
-        // 3. النتائج
         ['route'=>'results.results.index','key'=>'results','icon'=>'award','match'=>'results.results.*'],
-                ['route'=>'results.sheet.index','key'=>'result_sheet','icon'=>'chart-bar','match'=>'results.sheet.*'],
-
-        // 4. البرامج
+        ['route'=>'results.sheet.index','key'=>'result_sheet','icon'=>'chart-bar','match'=>'results.sheet.*'],
         ['route'=>'registrar.programs.index','key'=>'programs','icon'=>'library','match'=>'registrar.programs.*'],
-        // 5. المقررات
+        ['route'=>'registrar.batches.index','key'=>'batches','icon'=>'layers','match'=>'registrar.batches.*'],
+        ['route'=>'registrar.fee-schedules.index','key'=>'fee_schedules','label'=>$feeSchedulesLabel,'icon'=>'file-text','match'=>'registrar.fee-schedules.*'],
         ['route'=>'registrar.courses.index','key'=>'courses','icon'=>'book','match'=>'registrar.courses.*'],
-        // 6. الطلاب
         ['route'=>'registrar.students.index','key'=>'students','icon'=>'graduation-cap','match'=>'registrar.students.*'],
+        ['route'=>'registrar.id-card-replacements.index','key'=>'id_card_replacements','label'=>'طلبات استبدال البطاقات','icon'=>'refresh-cw','match'=>'registrar.id-card-replacements.*'],
     ];
 
-    // Admin bottom group (الإدارة)
     $adminGroup = [
         ['route'=>'admin.users.index','key'=>'users','icon'=>'users','match'=>'admin.users.*'],
         ['route'=>'admin.settings.index','key'=>'settings','icon'=>'settings','match'=>'admin.settings.*'],
+        ['route'=>'admin.semesters.index','key'=>'semesters','label'=>'الفصول الدراسية','icon'=>'calendar','match'=>'admin.semesters.*'],
     ];
 
-    // Non-admin roles
+    // ============================================================
+    // ROLE MENUS
+    // ============================================================
+
     $roleGroups = [
+
+        // Registrar Manager
+        'registrar_manager' => [
+            [
+                'group_key' => 'registrar_group',
+                'icon' => 'graduation-cap',
+                'items' => [
+                    ['route'=>'registrar.students.index','key'=>'students','icon'=>'graduation-cap','match'=>'registrar.students.*'],
+                    ['route'=>'registrar.programs.index','key'=>'programs','icon'=>'library','match'=>'registrar.programs.*'],
+                    ['route'=>'registrar.batches.index','key'=>'batches','icon'=>'layers','match'=>'registrar.batches.*'],
+                    ['route'=>'registrar.fee-schedules.index','key'=>'fee_schedules','label'=>$feeSchedulesLabel,'icon'=>'file-text','match'=>'registrar.fee-schedules.*'],
+                    ['route'=>'registrar.courses.index','key'=>'courses','icon'=>'book','match'=>'registrar.courses.*'],
+                    ['route'=>'registrar.registrations.index','key'=>'registrations','icon'=>'clipboard','match'=>'registrar.registrations.*'],
+                    ['route'=>'registrar.id-card-replacements.index','key'=>'id_card_replacements','label'=>'طلبات استبدال البطاقات','icon'=>'refresh-cw','match'=>'registrar.id-card-replacements.*'],
+                ],
+            ],
+        ],
+
+        // Registrar Employee
         'registrar' => [
-            ['group_key' => 'registrar_group', 'icon' => 'graduation-cap', 'items' => [
-                ['route'=>'registrar.students.index','key'=>'students','icon'=>'graduation-cap','match'=>'registrar.students.*'],
-                ['route'=>'registrar.programs.index','key'=>'programs','icon'=>'library','match'=>'registrar.programs.*'],
-                ['route'=>'registrar.courses.index','key'=>'courses','icon'=>'book','match'=>'registrar.courses.*'],
-                ['route'=>'registrar.registrations.index','key'=>'registrations','icon'=>'clipboard','match'=>'registrar.registrations.*'],
-            ]],
+            [
+                'group_key' => 'registrar_group',
+                'icon' => 'graduation-cap',
+                'items' => [
+                    ['route'=>'registrar.employee.students.index','key'=>'students','icon'=>'graduation-cap','match'=>'registrar.employee.students.*'],
+                    ['route'=>'registrar.id-card-replacements.index','key'=>'id_card_replacements','label'=>'طلبات استبدال البطاقات','icon'=>'refresh-cw','match'=>'registrar.id-card-replacements.*'],
+                ],
+            ],
         ],
+
+        // Finance Manager
+        'finance_manager' => [
+            [
+                'group_key' => 'finance_group',
+                'icon' => 'wallet',
+                'items' => [
+                    ['route'=>'finance.invoices.index','key'=>'invoices','icon'=>'receipt','match'=>'finance.invoices.*'],
+                    ['route'=>'finance.payments.index','key'=>'payments','icon'=>'wallet','match'=>'finance.payments.*'],
+                ],
+            ],
+        ],
+
+        // Finance Employee
         'finance' => [
-            ['group_key' => 'finance_group', 'icon' => 'wallet', 'items' => [
-                ['route'=>'finance.invoices.index','key'=>'invoices','icon'=>'receipt','match'=>'finance.invoices.*'],
-                ['route'=>'finance.payments.index','key'=>'payments','icon'=>'wallet','match'=>'finance.payments.*'],
-            ]],
+            [
+                'group_key' => 'finance_group',
+                'icon' => 'wallet',
+                'items' => [
+                    [
+                        'route' => 'finance.employee.invoices.index',
+                        'key' => 'invoices',
+                        'icon' => 'receipt',
+                        'match' => 'finance.employee.invoices.*',
+                    ],
+                    [
+                        'route' => 'finance.employee.payments.index',
+                        'key' => 'payments',
+                        'icon' => 'wallet',
+                        'match' => 'finance.employee.payments.*',
+                    ],
+                ],
+            ],
         ],
+
+        // Results Manager
+        'results_manager' => [
+            [
+                'group_key' => 'results_group',
+                'icon' => 'award',
+                'items' => [
+                    ['route'=>'results.results.index','key'=>'results','icon'=>'award','match'=>'results.results.*'],
+                    ['route'=>'results.sheet.index','key'=>'result_sheet','icon'=>'chart-bar','match'=>'results.sheet.*'],
+                ],
+            ],
+        ],
+
+        // Results Employee
         'results' => [
-            ['group_key' => 'results_group', 'icon' => 'award', 'items' => [
-                ['route'=>'results.results.index','key'=>'results','icon'=>'award','match'=>'results.results.*'],
-                ['route'=>'results.sheet.index','key'=>'result_sheet','icon'=>'chart-bar','match'=>'results.sheet.*'],
-                ['route'=>'admin.users.create','key'=>'results_staff','icon'=>'user-plus','match'=>'admin.users.create'],
-            ]],
+            [
+                'group_key' => 'results_group',
+                'icon' => 'award',
+                'items' => [
+                    ['route'=>'results.results.index','key'=>'results','icon'=>'award','match'=>'results.results.*'],
+                    ['route'=>'results.sheet.index','key'=>'result_sheet','icon'=>'chart-bar','match'=>'results.sheet.*'],
+                ],
+            ],
         ],
     ];
 
-    $groups = isset($roleGroups[$role]) ? $roleGroups[$role] : [];
+    // مدير المالية يستخدم قائمة مدير المالية
+    $effectiveRole = $isFinanceManager ? 'finance_manager' : $role;
+
+    $groups = $roleGroups[$effectiveRole] ?? [];
+
     $isReportsActive = request()->routeIs('reports.*');
     $isProfileActive = request()->routeIs('profile.*');
 @endphp
+
 <aside id="sidebar" class="sidebar">
+
     {{-- Brand --}}
     <div class="sidebar-brand">
         <img src="{{ asset('images/logo.png') }}" alt="logo">
@@ -73,12 +161,12 @@
     {{-- Navigation --}}
     <nav class="flex-1 min-h-0 px-2.5 py-3 space-y-5 overflow-y-auto sidebar-nav">
 
-        {{-- 1. Home --}}
+        {{-- Home --}}
         <div>
             <ul class="space-y-0.5">
                 <li>
-                    <a href="{{ route('dashboard') }}"
-                       class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                    <a href="{{ route($dashboardRoute) }}"
+                       class="sidebar-link {{ request()->routeIs($dashboardRoute) ? 'active' : '' }}"
                        title="{{ __('navigation.dashboard') }}">
                         <span class="sidebar-icon"><x-icon name="home" :size="18" /></span>
                         <span class="label">{{ __('navigation.dashboard') }}</span>
@@ -87,18 +175,18 @@
             </ul>
         </div>
 
-        {{-- 2a. Admin full menu (ordered) --}}
+        {{-- Admin full menu --}}
         @if($role === 'admin')
             @foreach ($adminMenu as $it)
-                @php $active = request()->routeIs($it['match'] ?? $it['route']) ? 'active' : ''; @endphp
+                @php $active = request()->routeIs($it['match']) ? 'active' : ''; @endphp
                 <div class="sidebar-section">
                     <ul class="space-y-0.5">
                         <li>
                             <a href="{{ route($it['route']) }}"
                                class="sidebar-link {{ $active }}"
-                               title="{{ __('navigation.' . $it['key']) }}">
+                               title="{{ $it['label'] ?? __('navigation.' . $it['key']) }}">
                                 <span class="sidebar-icon"><x-icon :name="$it['icon']" :size="18" /></span>
-                                <span class="label">{{ __('navigation.' . $it['key']) }}</span>
+                                <span class="label">{{ $it['label'] ?? __('navigation.' . $it['key']) }}</span>
                             </a>
                         </li>
                     </ul>
@@ -106,8 +194,7 @@
             @endforeach
         @endif
 
-        {{-- 2b. Role group (registrar / finance / results) --}}
-        {{-- Student-only navigation --}}
+        {{-- Student navigation --}}
         @if($role === 'student')
             <div class="sidebar-section">
                 <div class="sidebar-group-title">
@@ -131,24 +218,39 @@
                             <span class="label">{{ __('student_portal.finance_nav') }}</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('student.id-card.index') }}"
+                           class="sidebar-link {{ request()->routeIs('student.id-card.*') ? 'active' : '' }}"
+                           title="البطاقة الجامعية">
+                            <span class="sidebar-icon"><x-icon name="credit-card" :size="18" /></span>
+                            <span class="label">البطاقة الجامعية</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         @endif
+
+        {{-- Role groups --}}
         @foreach ($groups as $group)
             <div class="sidebar-section">
                 <div class="sidebar-group-title">
-                    <span class="sidebar-group-icon"><x-icon :name="$group['icon']" :size="13" :stroke-width="2.2" /></span>
+                    <span class="sidebar-group-icon">
+                        <x-icon :name="$group['icon']" :size="13" :stroke-width="2.2" />
+                    </span>
                     <span>{{ __('navigation.' . $group['group_key']) }}</span>
                 </div>
+
                 <ul class="space-y-0.5">
                     @foreach ($group['items'] as $it)
-                        @php $active = request()->routeIs($it['match'] ?? $it['route']) ? 'active' : ''; @endphp
+                        @php $active = request()->routeIs($it['match']) ? 'active' : ''; @endphp
                         <li>
                             <a href="{{ route($it['route']) }}"
                                class="sidebar-link {{ $active }}"
-                               title="{{ __('navigation.' . $it['key']) }}">
-                                <span class="sidebar-icon"><x-icon :name="$it['icon']" :size="18" /></span>
-                                <span class="label">{{ __('navigation.' . $it['key']) }}</span>
+                               title="{{ $it['label'] ?? __('navigation.' . $it['key']) }}">
+                                <span class="sidebar-icon">
+                                    <x-icon :name="$it['icon']" :size="18" />
+                                </span>
+                                <span class="label">{{ $it['label'] ?? __('navigation.' . $it['key']) }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -156,8 +258,8 @@
             </div>
         @endforeach
 
-        {{-- 3. Reports --}}
-        @if(in_array($role, ['admin','registrar','finance','results']))
+        {{-- Reports --}}
+        @if(in_array($role, ['admin','registrar_manager','registrar','results_manager','results']) || $isFinanceManager)
             <div class="sidebar-section sidebar-section-reports">
                 <div class="sidebar-group-title">
                     <span class="sidebar-group-icon"><x-icon name="chart-bar" :size="13" :stroke-width="2.2" /></span>
@@ -176,10 +278,10 @@
             </div>
         @endif
 
-        {{-- 4. Bottom section (mt-auto) --}}
+        {{-- Bottom section --}}
         <div class="mt-auto pt-3 border-t border-white/10 space-y-3">
 
-            {{-- 4a. Admin group (admin only) --}}
+            {{-- Admin group --}}
             @if($role === 'admin')
                 <div class="sidebar-section">
                     <div class="sidebar-group-title">
@@ -202,7 +304,7 @@
                 </div>
             @endif
 
-            {{-- 4b. My Profile (all roles) --}}
+            {{-- My Profile --}}
             <div class="sidebar-section">
                 <ul class="space-y-0.5">
                     <li>
@@ -218,7 +320,7 @@
         </div>
     </nav>
 
-    {{-- Footer: user details --}}
+    {{-- Footer --}}
     <div class="sidebar-footer flex-shrink-0">
         <div class="sidebar-footer-content">
             <div class="sidebar-footer-avatar">{{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 1)) }}</div>

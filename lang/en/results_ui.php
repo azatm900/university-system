@@ -60,7 +60,7 @@ return [
     'sheet_print_title' => 'Grade Sheet',
     'sheet_print' => 'Print / PDF',
     'sheet_new_filter' => 'New Sheet',
-    'sheet_university' => 'Emirates College of Science and Technology',
+    'sheet_university' => 'University of Health Sciences',
     'sheet_specialization' => 'Program',
     'sheet_signature' => 'Signature',
     'sheet_coursework' => 'Coursework',

@@ -5,10 +5,17 @@ namespace App\Enums;
 enum UserRole: string
 {
     case Admin = 'admin';
+
+    case RegistrarManager = 'registrar_manager';
     case Registrar = 'registrar';
+
     case Finance = 'finance';
+
+    case ResultsManager = 'results_manager';
     case Results = 'results';
+
     case Student = 'student';
+
     case SecurityManager = 'security_manager';
     case SecurityOfficer = 'security_officer';
 
@@ -26,22 +33,17 @@ enum UserRole: string
     }
 
     /**
-     * Roles currently available for assignment
-     * through the general user management interface.
+     * Roles available through general user management.
      */
     public static function assignableCases(): array
     {
-        return array_values(array_filter(
-            self::cases(),
-            static fn (self $case) => !in_array(
-                $case,
-                [
-                    self::SecurityManager,
-                    self::SecurityOfficer,
-                ],
-                true
-            )
-        ));
+        return [
+            self::RegistrarManager,
+            self::Registrar,
+            self::Finance,
+            self::ResultsManager,
+            self::Results,
+        ];
     }
 
     public static function options(): array

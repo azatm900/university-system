@@ -1,20 +1,122 @@
+
 @extends('layouts.app')
 
 @section('title', 'إحصاءات عامة')
 
 @section('content')
-<div class="container mx-auto p-6" dir="rtl">
-    <div class="mb-4 flex justify-between items-center">
-        <a href="{{ route('reports.index') }}" class="text-maroon-700 hover:underline">← التقارير</a>
-        <div class="flex gap-2">
-            <a href="{{ route('reports.general-statistics.excel') }}"
-               class="bg-green-700 text-white px-4 py-2 rounded text-sm hover:bg-green-800">تصدير Excel</a>
-            <a href="{{ route('reports.general-statistics.pdf') }}"
-               class="bg-red-700 text-white px-4 py-2 rounded text-sm hover:bg-red-800">تصدير PDF</a>
-        </div>
-    </div>
+<div class="general-statistics-page container mx-auto p-4 sm:p-6" dir="rtl">
 
-    <h1 class="text-2xl font-bold mb-6 text-maroon-700">إحصاءات عامة</h1>
+    <style>
+        .general-statistics-page {
+            color: var(--text);
+        }
+
+        .general-statistics-page .page-back {
+            color: var(--text-muted);
+            transition: color .2s ease;
+        }
+
+        .general-statistics-page .page-back:hover {
+            color: #0d9488;
+        }
+
+        .general-statistics-page .page-description {
+            color: var(--text-muted);
+        }
+
+        .general-statistics-page .statistics-section {
+            margin-bottom: 2rem;
+        }
+
+        .general-statistics-page .section-heading {
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 700;
+            padding-bottom: .75rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .general-statistics-page .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            padding: 1.1rem;
+            min-width: 0;
+            transition: border-color .15s ease;
+        }
+
+        .general-statistics-page .stat-card:hover {
+            border-color: #0d9488;
+        }
+
+        .general-statistics-page .stat-label {
+            color: var(--text-muted);
+            font-size: .8125rem;
+            font-weight: 500;
+            margin-bottom: .65rem;
+            line-height: 1.6;
+        }
+
+        .general-statistics-page .stat-value {
+            color: var(--text);
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.3;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        .general-statistics-page .stat-card.money-card .stat-value {
+            color: #0d9488;
+        }
+
+        .general-statistics-page .export-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            padding: .55rem 1rem;
+            border-radius: .4rem;
+            color: #fff;
+            font-size: .8125rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background-color .2s ease;
+        }
+
+        .general-statistics-page .export-excel {
+            background: #15803d;
+        }
+
+        .general-statistics-page .export-excel:hover {
+            background: #166534;
+        }
+
+        .general-statistics-page .export-pdf {
+            background: #b91c1c;
+        }
+
+        .general-statistics-page .export-pdf:hover {
+            background: #991b1b;
+        }
+
+        @media (max-width: 640px) {
+            .general-statistics-page {
+                padding-left: .75rem;
+                padding-right: .75rem;
+            }
+
+            .general-statistics-page .stat-value {
+                font-size: 1.4rem;
+            }
+
+            .general-statistics-page .export-button {
+                flex: 1;
+                padding: .55rem .65rem;
+            }
+        }
+    </style>
 
     @php
         $labels = [
@@ -36,21 +138,103 @@
             'invoices_billed_sum' => ['إجمالي الفواتير (مبلغ)', 'cents'],
             'invoices_paid_sum' => ['إجمالي المسدّد (مبلغ)', 'cents'],
         ];
+
+        $groups = [
+            'الطلاب والبرامج الأكاديمية' => [
+                'students_total',
+                'students_active',
+                'programs_total',
+                'programs_active',
+            ],
+            'المقررات والفصول والتسجيلات' => [
+                'courses_total',
+                'courses_active',
+                'semesters_total',
+                'semesters_active',
+                'registrations_total',
+            ],
+            'النتائج الأكاديمية' => [
+                'results_total',
+                'results_published',
+            ],
+            'الفواتير والمدفوعات' => [
+                'invoices_total',
+                'invoices_unpaid',
+                'payments_total',
+                'payments_sum',
+                'invoices_billed_sum',
+                'invoices_paid_sum',
+            ],
+        ];
     @endphp
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        @foreach($stats as $key => $val)
-            @if(isset($labels[$key]))
-                @php
-                    list($label, $type) = $labels[$key];
-                    $display = $type === 'cents' ? number_format($val / 100, 2) : number_format((float) $val);
-                @endphp
-                <div class="bg-white rounded-lg shadow p-4">
-                    <div class="text-xs text-gray-500 mb-1">{{ $label }}</div>
-                    <div class="text-2xl font-bold text-maroon-700">{{ $display }}</div>
-                </div>
-            @endif
-        @endforeach
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+        <div>
+            <a href="{{ route('reports.index') }}"
+               class="page-back inline-flex items-center gap-2 text-sm font-medium mb-4">
+                <span aria-hidden="true">←</span>
+                <span>التقارير</span>
+            </a>
+
+            <h1 class="text-xl sm:text-2xl font-bold">
+                إحصاءات عامة
+            </h1>
+
+            <p class="page-description text-sm mt-2">
+                نظرة عامة على المؤشرات الأكاديمية والمالية للنظام.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+            <a href="{{ route('reports.general-statistics.excel') }}"
+               class="export-button export-excel">
+                تصدير Excel
+            </a>
+
+            <a href="{{ route('reports.general-statistics.pdf') }}"
+               class="export-button export-pdf">
+                تصدير PDF
+            </a>
+        </div>
     </div>
+
+    @foreach($groups as $groupTitle => $keys)
+        @php
+            $groupStats = collect($stats)->only($keys);
+        @endphp
+
+        @if($groupStats->isNotEmpty())
+            <section class="statistics-section">
+                <h2 class="section-heading">
+                    {{ $groupTitle }}
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    @foreach($groupStats as $key => $val)
+                        @if(isset($labels[$key]))
+                            @php
+                                [$label, $type] = $labels[$key];
+
+                                $display = $type === 'cents'
+                                    ? number_format($val / 100, 2)
+                                    : number_format((float) $val);
+                            @endphp
+
+                            <div class="stat-card {{ $type === 'cents' ? 'money-card' : '' }}">
+                                <div class="stat-label">
+                                    {{ $label }}
+                                </div>
+
+                                <div class="stat-value">
+                                    {{ $display }}
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    @endforeach
+
 </div>
 @endsection
