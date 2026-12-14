@@ -20,7 +20,7 @@ class SetLocale
         $response = $next($request);
 
         if ($request->is('login')) {
-            Log::info('Session diagnostic', [
+            error_log('SESSION_DIAGNOSTIC ' . json_encode([
                 'method' => $request->method(),
                 'has_session' => $request->hasSession(),
                 'session_started' => session()->isStarted(),
@@ -31,7 +31,7 @@ class SetLocale
                 'session_path_writable' => is_writable(
                     config('session.files')
                 ),
-            ]);
+            ], JSON_UNESCAPED_SLASHES));
         }
 
         return $response;
