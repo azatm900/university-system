@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', __('results_ui.sheet_title'))

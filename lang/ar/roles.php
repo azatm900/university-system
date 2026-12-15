@@ -2,6 +2,8 @@
 
 return [
     'admin' => 'مدير النظام',
+    'registrar_manager' => 'مدير وحدة التسجيل',
+'results_manager' => 'مدير وحدة النتائج',
     'registrar' => 'التسجيل',
     'finance' => 'المالية',
     'results' => 'النتائج',
