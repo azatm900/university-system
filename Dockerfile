@@ -1,3 +1,4 @@
+
 FROM node:22-alpine AS frontend
 
 WORKDIR /app
@@ -13,7 +14,7 @@ FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y \
     libpq-dev \
-        libonig-dev \
+    libonig-dev \
     libicu-dev \
     libzip-dev \
     libpng-dev \
@@ -76,6 +77,5 @@ RUN mkdir -p \
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 EXPOSE 10000
-CMD ["bash", "-lc", "PORT=${PORT:-10000}; sed -i \"s/^Listen 80$/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
 
-
+CMD ["bash", "-lc", "PORT=${PORT:-10000}; sed -i \"s/^Listen 80$/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost [*]:80>/<VirtualHost *:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
