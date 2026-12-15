@@ -7,14 +7,16 @@ use Tests\TestCase;
 
 class UserRoleTest extends TestCase
 {
-    public function test_system_has_seven_roles(): void
+    public function test_system_has_nine_roles(): void
     {
-        $this->assertCount(7, UserRole::cases());
+        $this->assertCount(9, UserRole::cases());
 
         $this->assertSame([
             'admin',
+            'registrar_manager',
             'registrar',
             'finance',
+            'results_manager',
             'results',
             'student',
             'security_manager',
@@ -30,21 +32,23 @@ class UserRoleTest extends TestCase
         );
 
         $this->assertSame([
-            'admin',
+            'registrar_manager',
             'registrar',
             'finance',
+            'results_manager',
             'results',
-            'student',
         ], $assignableValues);
     }
 
-    public function test_security_roles_are_not_generally_assignable(): void
+    public function test_admin_student_and_security_roles_are_not_generally_assignable(): void
     {
         $assignableValues = array_map(
             static fn (UserRole $role) => $role->value,
             UserRole::assignableCases()
         );
 
+        $this->assertNotContains('admin', $assignableValues);
+        $this->assertNotContains('student', $assignableValues);
         $this->assertNotContains('security_manager', $assignableValues);
         $this->assertNotContains('security_officer', $assignableValues);
     }

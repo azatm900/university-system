@@ -1,4 +1,3 @@
-
 @php
     $user = auth()->user();
     $role = $user?->role?->value ?? 'guest';
