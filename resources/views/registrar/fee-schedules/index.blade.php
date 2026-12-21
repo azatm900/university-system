@@ -14,22 +14,38 @@
         --fee-surface: var(--surface);
         --fee-surface-2: var(--surface-2);
         color: var(--fee-text);
+        padding-bottom: 2rem;
     }
 
     .fee-schedules-page .page-heading {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
+        gap: 1.5rem;
         margin-bottom: 1.75rem;
+    }
+
+    .fee-schedules-page .heading-content {
+        min-width: 0;
+    }
+
+    .fee-schedules-page .page-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        margin-bottom: .45rem;
+        color: var(--fee-primary);
+        font-size: .78rem;
+        font-weight: 700;
     }
 
     .fee-schedules-page .page-title {
         margin: 0 0 .4rem;
         color: var(--fee-text);
-        font-size: clamp(1.35rem, 2vw, 1.65rem);
+        font-size: clamp(1.4rem, 2vw, 1.8rem);
         font-weight: 750;
         line-height: 1.5;
+        letter-spacing: -.025em;
     }
 
     .fee-schedules-page .page-description {
@@ -41,13 +57,14 @@
 
     .fee-schedules-page .btn {
         min-height: 40px;
-        padding: .5rem .9rem;
-        border-radius: .45rem;
+        padding: .55rem .95rem;
+        border-radius: .5rem;
         font-size: .86rem;
-        font-weight: 600;
+        font-weight: 650;
         transition: background-color 150ms ease,
                     border-color 150ms ease,
-                    color 150ms ease;
+                    color 150ms ease,
+                    transform 150ms ease;
     }
 
     .fee-schedules-page .btn-primary {
@@ -61,6 +78,7 @@
         color: #fff;
         background: var(--fee-primary-dark);
         border-color: var(--fee-primary-dark);
+        transform: translateY(-1px);
     }
 
     .fee-schedules-page .btn-outline-primary {
@@ -101,10 +119,15 @@
     }
 
     .fee-schedules-page .section-card {
+        overflow: hidden;
         background: var(--fee-surface);
         border: 1px solid var(--fee-border);
-        border-radius: .65rem;
+        border-radius: .7rem;
         box-shadow: none;
+    }
+
+    .fee-schedules-page .filter-card {
+        margin-bottom: 1.35rem;
     }
 
     .fee-schedules-page .section-header {
@@ -117,34 +140,29 @@
     }
 
     .fee-schedules-page .section-heading {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
         margin: 0;
         color: var(--fee-text);
         font-size: .94rem;
-        font-weight: 700;
+        font-weight: 750;
     }
 
-    .fee-schedules-page .filter-card {
-        margin-bottom: 1.5rem;
-    }
-
-    .fee-schedules-page .filter-card .section-header {
-        border-bottom: 0;
-        padding-bottom: .35rem;
-    }
-
-    .fee-schedules-page .filter-card .section-heading {
-        display: flex;
+    .fee-schedules-page .heading-icon {
+        display: inline-flex;
+        width: 30px;
+        height: 30px;
         align-items: center;
-        gap: .55rem;
-    }
-
-    .fee-schedules-page .filter-card .section-heading i {
+        justify-content: center;
+        border-radius: .45rem;
+        background: var(--fee-surface-2);
         color: var(--fee-primary);
-        font-size: .95rem;
+        font-size: .9rem;
     }
 
     .fee-schedules-page .filter-body {
-        padding: .65rem 1.2rem 1.2rem;
+        padding: 1.1rem 1.2rem 1.2rem;
     }
 
     .fee-schedules-page .filter-grid {
@@ -162,19 +180,19 @@
         display: block;
         margin-bottom: .45rem;
         color: var(--fee-text);
-        font-size: .83rem;
+        font-size: .82rem;
         font-weight: 650;
     }
 
     .fee-schedules-page .form-select {
         width: 100%;
-        min-height: 42px;
-        padding: .45rem .75rem;
+        min-height: 43px;
+        padding: .5rem .75rem;
         border: 1px solid var(--fee-border);
-        border-radius: .45rem;
+        border-radius: .5rem;
         background-color: var(--fee-surface);
         color: var(--fee-text);
-        font-size: .87rem;
+        font-size: .86rem;
     }
 
     .fee-schedules-page .form-select:focus {
@@ -184,19 +202,32 @@
 
     .fee-schedules-page .filter-actions {
         display: flex;
-        gap: .5rem;
         align-items: center;
+        gap: .5rem;
         white-space: nowrap;
     }
 
-    .fee-schedules-page .table-card {
-        overflow: hidden;
+    .fee-schedules-page .table-header-content {
+        min-width: 0;
     }
 
     .fee-schedules-page .table-meta {
         color: var(--fee-muted);
-        font-size: .82rem;
+        font-size: .8rem;
         white-space: nowrap;
+    }
+
+    .fee-schedules-page .result-count {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .65rem;
+        border: 1px solid var(--fee-border);
+        border-radius: .4rem;
+        background: var(--fee-surface-2);
+        color: var(--fee-text);
+        font-size: .8rem;
+        font-weight: 650;
     }
 
     .fee-schedules-page .table-responsive {
@@ -212,20 +243,20 @@
     }
 
     .fee-schedules-page .fee-table thead th {
-        padding: .85rem .8rem;
+        padding: .9rem .8rem;
         background: var(--fee-surface-2);
         color: var(--fee-muted);
         border-bottom: 1px solid var(--fee-border);
-        font-size: .78rem;
-        font-weight: 700;
+        font-size: .76rem;
+        font-weight: 750;
         white-space: nowrap;
     }
 
     .fee-schedules-page .fee-table tbody td {
-        padding: .9rem .8rem;
+        padding: .95rem .8rem;
         color: var(--fee-text);
         border-bottom: 1px solid var(--fee-border);
-        font-size: .85rem;
+        font-size: .84rem;
         vertical-align: middle;
     }
 
@@ -242,17 +273,36 @@
     }
 
     .fee-schedules-page .schedule-title {
-        max-width: 230px;
+        max-width: 250px;
         color: var(--fee-text);
-        font-weight: 700;
+        font-weight: 750;
         line-height: 1.65;
         overflow-wrap: anywhere;
     }
 
     .fee-schedules-page .schedule-meta {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        margin-top: .3rem;
+        color: var(--fee-muted);
+        font-size: .75rem;
+    }
+
+    .fee-schedules-page .schedule-meta i {
+        font-size: .75rem;
+    }
+
+    .fee-schedules-page .batch-name {
+        color: var(--fee-text);
+        font-weight: 650;
+    }
+
+    .fee-schedules-page .cell-subtitle {
+        display: block;
         margin-top: .2rem;
         color: var(--fee-muted);
-        font-size: .76rem;
+        font-size: .75rem;
     }
 
     .fee-schedules-page .version-badge,
@@ -261,16 +311,17 @@
         align-items: center;
         justify-content: center;
         gap: .35rem;
-        padding: .32rem .6rem;
-        border-radius: .35rem;
-        font-size: .76rem;
-        font-weight: 650;
+        padding: .35rem .6rem;
+        border-radius: .4rem;
+        font-size: .75rem;
+        font-weight: 700;
         white-space: nowrap;
     }
 
     .fee-schedules-page .version-badge {
         background: var(--fee-surface-2);
         color: var(--fee-muted);
+        border: 1px solid var(--fee-border);
     }
 
     .fee-schedules-page .status-approved {
@@ -288,14 +339,41 @@
         color: var(--fee-muted);
     }
 
+    .fee-schedules-page .item-count {
+        display: inline-flex;
+        min-width: 30px;
+        height: 30px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 .45rem;
+        border-radius: .4rem;
+        background: var(--fee-surface-2);
+        color: var(--fee-text);
+        font-size: .82rem;
+        font-weight: 700;
+    }
+
+    .fee-schedules-page .date-value {
+        color: var(--fee-text);
+        font-size: .82rem;
+        white-space: nowrap;
+    }
+
+    .fee-schedules-page .action-group {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+    }
+
     .fee-schedules-page .action-button {
         display: inline-flex;
-        width: 33px;
-        height: 33px;
+        width: 35px;
+        height: 35px;
         align-items: center;
         justify-content: center;
         padding: 0;
-        border-radius: .4rem;
+        border-radius: .45rem;
     }
 
     .fee-schedules-page .action-button i {
@@ -303,34 +381,42 @@
     }
 
     .fee-schedules-page .empty-state {
-        padding: 3.25rem 1rem;
+        padding: 3.5rem 1rem;
         text-align: center;
     }
 
     .fee-schedules-page .empty-state-icon {
         display: inline-flex;
-        width: 50px;
-        height: 50px;
+        width: 54px;
+        height: 54px;
         align-items: center;
         justify-content: center;
-        margin-bottom: .9rem;
-        border-radius: .65rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--fee-border);
+        border-radius: .7rem;
         background: var(--fee-surface-2);
         color: var(--fee-muted);
         font-size: 1.4rem;
     }
 
     .fee-schedules-page .empty-state h6 {
+        margin-bottom: .5rem;
         color: var(--fee-text);
-        font-weight: 700;
+        font-size: .95rem;
+        font-weight: 750;
     }
 
     .fee-schedules-page .empty-state p {
+        max-width: 420px;
+        margin: 0 auto 1.1rem;
         color: var(--fee-muted);
         font-size: .84rem;
+        line-height: 1.8;
     }
 
     .fee-schedules-page .table-footer {
+        display: flex;
+        justify-content: flex-start;
         padding: .9rem 1.2rem;
         border-top: 1px solid var(--fee-border);
         background: var(--fee-surface);
@@ -344,10 +430,10 @@
     .fee-schedules-page .pagination .page-link {
         margin-inline: 1px;
         border-color: var(--fee-border);
-        border-radius: .35rem;
+        border-radius: .4rem;
         background: var(--fee-surface);
         color: var(--fee-primary);
-        font-size: .83rem;
+        font-size: .82rem;
     }
 
     .fee-schedules-page .pagination .page-item.active .page-link {
@@ -360,7 +446,7 @@
         box-shadow: 0 0 0 .15rem rgba(13, 148, 136, .12);
     }
 
-    @media (max-width: 991.98px) {
+    @media (max-width: 1100px) {
         .fee-schedules-page .filter-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -382,16 +468,16 @@
             margin-bottom: 1.35rem;
         }
 
-        .fee-schedules-page .page-heading > div {
-            min-width: 0;
-        }
-
         .fee-schedules-page .page-heading > a {
             width: 100%;
         }
 
         .fee-schedules-page .section-header {
-            align-items: flex-start;
+            padding-inline: 1rem;
+        }
+
+        .fee-schedules-page .filter-body {
+            padding: 1rem;
         }
 
         .fee-schedules-page .table-footer {
@@ -421,16 +507,12 @@
             padding-inline: .4rem;
         }
 
-        .fee-schedules-page .filter-body {
-            padding: .55rem 1rem 1rem;
-        }
-
-        .fee-schedules-page .section-header {
-            padding-inline: 1rem;
+        .fee-schedules-page .section-heading {
+            font-size: .88rem;
         }
 
         .fee-schedules-page .table-meta {
-            font-size: .77rem;
+            font-size: .76rem;
         }
     }
 
@@ -448,16 +530,22 @@
 
     {{-- رأس الصفحة --}}
     <div class="page-heading">
-        <div>
+        <div class="heading-content">
+            <div class="page-eyebrow">
+                <i class="bi bi-receipt"></i>
+                الإدارة المالية
+            </div>
+
             <h2 class="page-title">لوائح الرسوم الدراسية</h2>
+
             <p class="page-description">
-                إدارة الرسوم المعتمدة والمسودات وإصدارات لوائح الدفعات الدراسية.
+                إدارة اللوائح المعتمدة والمسودات وإصدارات الرسوم الخاصة بالدفعات الدراسية.
             </p>
         </div>
 
         <a href="{{ route('registrar.fee-schedules.create') }}"
-           class="btn btn-primary d-inline-flex align-items-center justify-content-center">
-            <i class="bi bi-plus-lg me-1"></i>
+           class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-plus-lg"></i>
             إنشاء لائحة رسوم
         </a>
     </div>
@@ -498,7 +586,9 @@
     <section class="section-card filter-card">
         <div class="section-header">
             <h6 class="section-heading">
-                <i class="bi bi-funnel"></i>
+                <span class="heading-icon">
+                    <i class="bi bi-funnel"></i>
+                </span>
                 البحث والتصفية
             </h6>
         </div>
@@ -570,8 +660,17 @@
     {{-- جدول اللوائح --}}
     <section class="section-card table-card">
         <div class="section-header">
-            <h6 class="section-heading">سجل لوائح الرسوم</h6>
-            <span class="table-meta">
+            <div class="table-header-content">
+                <h6 class="section-heading">
+                    <span class="heading-icon">
+                        <i class="bi bi-journal-text"></i>
+                    </span>
+                    سجل لوائح الرسوم
+                </h6>
+            </div>
+
+            <span class="result-count">
+                <i class="bi bi-list-ul"></i>
                 عدد النتائج: {{ $schedules->total() }}
             </span>
         </div>
@@ -598,7 +697,9 @@
                                 <div class="schedule-title">
                                     {{ $schedule->title }}
                                 </div>
+
                                 <div class="schedule-meta">
+                                    <i class="bi bi-calendar3"></i>
                                     {{ $schedule->created_at?->format('Y-m-d') }}
                                 </div>
                             </td>
@@ -608,26 +709,34 @@
                             </td>
 
                             <td>
-                                <div class="fw-semibold">
+                                <div class="batch-name">
                                     {{ $schedule->batch?->name ?? '—' }}
                                 </div>
-                                <small class="text-muted">
-                                    {{ $schedule->batch?->code ?? '' }}
-                                </small>
+
+                                @if($schedule->batch?->code)
+                                    <span class="cell-subtitle">
+                                        {{ $schedule->batch->code }}
+                                    </span>
+                                @endif
                             </td>
 
                             <td>
                                 <span class="version-badge">
+                                    <i class="bi bi-layers"></i>
                                     الإصدار {{ $schedule->version }}
                                 </span>
                             </td>
 
-                            <td class="fw-semibold">
-                                {{ $schedule->items_count ?? 0 }}
+                            <td>
+                                <span class="item-count">
+                                    {{ $schedule->items_count ?? 0 }}
+                                </span>
                             </td>
 
                             <td>
-                                {{ $schedule->effective_from?->format('Y-m-d') ?? 'غير محدد' }}
+                                <span class="date-value">
+                                    {{ $schedule->effective_from?->format('Y-m-d') ?? 'غير محدد' }}
+                                </span>
                             </td>
 
                             <td>
@@ -650,7 +759,7 @@
                             </td>
 
                             <td class="text-center">
-                                <div class="d-flex justify-content-center align-items-center gap-2">
+                                <div class="action-group">
                                     <a href="{{ route('registrar.fee-schedules.show', $schedule) }}"
                                        class="btn btn-sm btn-outline-primary action-button"
                                        title="عرض التفاصيل"
@@ -677,14 +786,15 @@
                                         <i class="bi bi-journal-x"></i>
                                     </div>
 
-                                    <h6 class="mb-2">لا توجد لوائح رسوم</h6>
+                                    <h6>لا توجد لوائح رسوم</h6>
 
-                                    <p class="mb-3">
+                                    <p>
                                         لم يتم العثور على لوائح تطابق خيارات البحث المحددة.
                                     </p>
 
                                     <a href="{{ route('registrar.fee-schedules.create') }}"
                                        class="btn btn-primary btn-sm">
+                                        <i class="bi bi-plus-lg me-1"></i>
                                         إنشاء أول لائحة رسوم
                                     </a>
                                 </div>

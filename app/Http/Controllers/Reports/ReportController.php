@@ -40,7 +40,7 @@ class ReportController extends Controller
                 'desc'  => 'reports.student_transcript_desc',
             ],
             'semester-registrations' => [
-                'roles' => ['admin', 'registrar'],
+                'roles' => ['admin', 'registrar_manager', 'registrar'],
                 'route' => 'reports.semester-registrations.index',
                 'icon'  => 'clipboard',
                 'color' => 'blue',
