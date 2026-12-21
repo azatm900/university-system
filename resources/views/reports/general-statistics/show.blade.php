@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'إحصاءات عامة')
+@section('title', __('reports.general_statistics_page.title'))
 
 @section('content')
 <div class="general-statistics-page container mx-auto p-4 sm:p-6" dir="rtl">
@@ -119,44 +119,50 @@
 
     @php
         $labels = [
-            'students_total' => ['الطلاب (إجمالي)', 'students_total'],
-            'students_active' => ['الطلاب (نشط)', 'students_active'],
-            'programs_total' => ['البرامج (إجمالي)', 'programs_total'],
-            'programs_active' => ['البرامج (نشط)', 'programs_active'],
-            'courses_total' => ['المقررات (إجمالي)', 'courses_total'],
-            'courses_active' => ['المقررات (نشط)', 'courses_active'],
-            'semesters_total' => ['الفصول (إجمالي)', 'semesters_total'],
-            'semesters_active' => ['الفصول (نشط)', 'semesters_active'],
-            'registrations_total' => ['التسجيلات', 'registrations_total'],
-            'results_total' => ['النتائج (إجمالي)', 'results_total'],
-            'results_published' => ['النتائج (منشور)', 'results_published'],
-            'invoices_total' => ['الفواتير (إجمالي)', 'invoices_total'],
-            'invoices_unpaid' => ['الفواتير (غير مدفوعة)', 'invoices_unpaid'],
-            'payments_total' => ['المدفوعات (عدد)', 'payments_total'],
-            'payments_sum' => ['إجمالي المدفوعات (مبلغ)', 'cents'],
-            'invoices_billed_sum' => ['إجمالي الفواتير (مبلغ)', 'cents'],
-            'invoices_paid_sum' => ['إجمالي المسدّد (مبلغ)', 'cents'],
+            'students_total' => 'students_total',
+            'students_active' => 'students_active',
+            'programs_total' => 'programs_total',
+            'programs_active' => 'programs_active',
+            'courses_total' => 'courses_total',
+            'courses_active' => 'courses_active',
+            'semesters_total' => 'semesters_total',
+            'semesters_active' => 'semesters_active',
+            'registrations_total' => 'registrations_total',
+            'results_total' => 'results_total',
+            'results_published' => 'results_published',
+            'invoices_total' => 'invoices_total',
+            'invoices_unpaid' => 'invoices_unpaid',
+            'payments_total' => 'payments_total',
+            'payments_sum' => 'payments_sum',
+            'invoices_billed_sum' => 'invoices_billed_sum',
+            'invoices_paid_sum' => 'invoices_paid_sum',
+        ];
+
+        $moneyKeys = [
+            'payments_sum',
+            'invoices_billed_sum',
+            'invoices_paid_sum',
         ];
 
         $groups = [
-            'الطلاب والبرامج الأكاديمية' => [
+            __('reports.general_statistics_page.groups.students_programs') => [
                 'students_total',
                 'students_active',
                 'programs_total',
                 'programs_active',
             ],
-            'المقررات والفصول والتسجيلات' => [
+            __('reports.general_statistics_page.groups.courses_semesters') => [
                 'courses_total',
                 'courses_active',
                 'semesters_total',
                 'semesters_active',
                 'registrations_total',
             ],
-            'النتائج الأكاديمية' => [
+            __('reports.general_statistics_page.groups.academic_results') => [
                 'results_total',
                 'results_published',
             ],
-            'الفواتير والمدفوعات' => [
+            __('reports.general_statistics_page.groups.invoices_payments') => [
                 'invoices_total',
                 'invoices_unpaid',
                 'payments_total',
@@ -172,27 +178,27 @@
             <a href="{{ route('reports.index') }}"
                class="page-back inline-flex items-center gap-2 text-sm font-medium mb-4">
                 <span aria-hidden="true">←</span>
-                <span>التقارير</span>
+                <span>{{ __('reports.general_statistics_page.back') }}</span>
             </a>
 
             <h1 class="text-xl sm:text-2xl font-bold">
-                إحصاءات عامة
+                {{ __('reports.general_statistics_page.title') }}
             </h1>
 
             <p class="page-description text-sm mt-2">
-                نظرة عامة على المؤشرات الأكاديمية والمالية للنظام.
+                {{ __('reports.general_statistics_page.subtitle') }}
             </p>
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto">
             <a href="{{ route('reports.general-statistics.excel') }}"
                class="export-button export-excel">
-                تصدير Excel
+                {{ __('reports.general_statistics_page.export_excel') }}
             </a>
 
             <a href="{{ route('reports.general-statistics.pdf') }}"
                class="export-button export-pdf">
-                تصدير PDF
+                {{ __('reports.general_statistics_page.export_pdf') }}
             </a>
         </div>
     </div>
@@ -212,7 +218,7 @@
                     @foreach($groupStats as $key => $val)
                         @if(isset($labels[$key]))
                             @php
-                                [$label, $type] = $labels[$key];
+                                $type = in_array($key, $moneyKeys, true) ? 'cents' : 'number';
 
                                 $display = $type === 'cents'
                                     ? number_format($val / 100, 2)
@@ -221,7 +227,7 @@
 
                             <div class="stat-card {{ $type === 'cents' ? 'money-card' : '' }}">
                                 <div class="stat-label">
-                                    {{ $label }}
+                                    {{ __('reports.general_statistics_page.statistics.' . $labels[$key]) }}
                                 </div>
 
                                 <div class="stat-value">

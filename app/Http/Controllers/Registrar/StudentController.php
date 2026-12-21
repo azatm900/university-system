@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class StudentController extends Controller
 {
@@ -23,21 +24,24 @@ class StudentController extends Controller
         $query = Student::query()->with(['program', 'user']);
 
         $search = trim((string) $request->query('search', ''));
+
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('student_number', 'like', "%{$search}%")
-                  ->orWhere('national_id', 'like', "%{$search}%")
-                  ->orWhere('full_name', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+                    ->orWhere('national_id', 'like', "%{$search}%")
+                    ->orWhere('full_name', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
             });
         }
 
         $programId = (int) $request->query('program_id', 0);
+
         if ($programId > 0) {
             $query->where('program_id', $programId);
         }
 
         $status = trim((string) $request->query('status', ''));
+
         if ($status !== '' && in_array($status, \App\Enums\StudentStatus::values(), true)) {
             $query->where('status', $status);
         }
@@ -82,41 +86,38 @@ class StudentController extends Controller
                     ->where('is_active', true)
                     ->whereNull('deleted_at'),
             ],
-            'full_name'  => ['required', 'string', 'max:255'],
-            'email'      => [
+            'full_name' => ['required', 'string', 'max:255'],
+            'email' => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('students', 'email'),
                 Rule::unique('users', 'email'),
             ],
-            'national_id'   => ['nullable', 'string', 'max:30', 'unique:students,national_id'],
+            'national_id' => ['nullable', 'string', 'max:30', 'unique:students,national_id'],
             'date_of_birth' => ['required', 'date', 'before:today'],
-            'gender'        => ['required', 'in:male,female'],
-            'phone'         => ['required', 'string', 'max:20'],
+            'gender' => ['required', 'in:male,female'],
+            'phone' => ['required', 'string', 'max:20'],
 
-            // Contacts
-            'next_of_kin_name'  => ['nullable', 'string', 'max:255'],
+            'next_of_kin_name' => ['nullable', 'string', 'max:255'],
             'next_of_kin_phone' => ['nullable', 'string', 'max:20'],
-            'mother_name'       => ['nullable', 'string', 'max:255'],
-            'mother_phone'      => ['nullable', 'string', 'max:20'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'mother_phone' => ['nullable', 'string', 'max:20'],
 
-            // Residence
-            'address'  => ['nullable', 'string', 'max:500'],
-            'state'    => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'state' => ['nullable', 'string', 'max:100'],
             'district' => ['nullable', 'string', 'max:100'],
-            'block'    => ['nullable', 'string', 'max:100'],
+            'block' => ['nullable', 'string', 'max:100'],
 
-            // Certificate
             'certificate_score' => ['nullable', 'string', 'max:50'],
         ]);
 
         $program = Program::findOrFail($validated['program_id']);
 
-        $validated['student_number']  = app(FileNumberService::class)->nextStudentNumber($program);
+        $validated['student_number'] = app(FileNumberService::class)->nextStudentNumber($program);
         $validated['enrollment_date'] = now()->toDateString();
-        $validated['status']          = 'active';
-        $validated['finance_status']  = 'pending';
+        $validated['status'] = 'active';
+        $validated['finance_status'] = 'pending';
 
         $student = Student::create($validated);
 
@@ -148,9 +149,30 @@ class StudentController extends Controller
 
     public function edit(Student $student): View
     {
-        $programs = Program::where('is_active', true)->orderBy('name')->get();
+        $programs = Program::where(function ($query) use ($student) {
+            $query->where('is_active', true)
+                ->orWhere('id', $student->program_id);
+        })
+            ->orderBy('name')
+            ->get();
 
-        return view('registrar.students.edit', compact('student', 'programs'));
+        $batches = Batch::where(function ($query) use ($student) {
+            $query->where(function ($activeQuery) {
+                $activeQuery->where('is_active', true)
+                    ->whereNull('deleted_at')
+                    ->whereHas('program', function ($programQuery) {
+                        $programQuery->where('is_active', true);
+                    });
+            });
+
+            if ($student->batch_id) {
+                $query->orWhere('id', $student->batch_id);
+            }
+        })
+            ->orderBy('name')
+            ->get();
+
+        return view('registrar.students.edit', compact('student', 'programs', 'batches'));
     }
 
     public function update(Request $request, Student $student): RedirectResponse
@@ -161,91 +183,177 @@ class StudentController extends Controller
                 : $request->input('email'),
         ]);
 
+        $userEmailRule = Rule::unique('users', 'email');
+
+        if ($student->user_id) {
+            $userEmailRule->ignore($student->user_id);
+        }
+
         $validated = $request->validate([
             'program_id' => ['required', 'integer', 'exists:programs,id'],
-            'full_name'  => ['required', 'string', 'max:255'],
-            'email'      => [
+
+            'batch_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('batches', 'id')
+                    ->where('program_id', $request->input('program_id'))
+                    ->whereNull('deleted_at'),
+            ],
+
+            'full_name' => ['required', 'string', 'max:255'],
+
+            'email' => [
                 'nullable',
                 'email',
                 'max:255',
                 Rule::unique('students', 'email')->ignore($student->id),
-                Rule::unique('users', 'email')->ignore($student->user_id),
+                $userEmailRule,
             ],
-            'national_id'   => ['nullable', 'string', 'max:30', 'unique:students,national_id,' . $student->id],
+
+            'national_id' => [
+                'nullable',
+                'string',
+                'max:30',
+                Rule::unique('students', 'national_id')->ignore($student->id),
+            ],
+
             'date_of_birth' => ['required', 'date', 'before:today'],
-            'gender'        => ['required', 'in:male,female'],
-            'phone'         => ['required', 'string', 'max:20'],
-            'address'       => ['nullable', 'string', 'max:500'],
+            'gender' => ['required', 'in:male,female'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['nullable', 'string', 'max:500'],
             'enrollment_date' => ['required', 'date'],
-            'status'          => ['required', 'in:active,graduated,suspended,withdrawn'],
 
-            // Contacts
-            'next_of_kin_name'  => ['nullable', 'string', 'max:255'],
+            // Graduation project defense date
+            'project_defended_at' => ['nullable', 'date', 'before_or_equal:today'],
+
+            'status' => ['required', 'in:active,graduated,suspended,withdrawn'],
+
+            // Family and contacts
+            'next_of_kin_name' => ['nullable', 'string', 'max:255'],
             'next_of_kin_phone' => ['nullable', 'string', 'max:20'],
-            'mother_name'       => ['nullable', 'string', 'max:255'],
-            'mother_phone'      => ['nullable', 'string', 'max:20'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'mother_phone' => ['nullable', 'string', 'max:20'],
 
-            // Form 111
-            'occupation'              => ['nullable', 'string', 'max:100'],
-            'appointment_date'        => ['nullable', 'date'],
-            'state'                   => ['nullable', 'string', 'max:100'],
-            'district'                => ['nullable', 'string', 'max:100'],
-            'block'                   => ['nullable', 'string', 'max:100'],
-            'certificate_type'        => ['nullable', 'string', 'max:50'],
-            'certificate_date'        => ['nullable', 'date'],
-            'certificate_score'       => ['nullable', 'string', 'max:50'],
-            'academic_notes'          => ['nullable', 'string', 'max:1000'],
-            'registration_fee'        => ['nullable', 'numeric', 'min:0'],
-            'registration_fee_words'  => ['nullable', 'string', 'max:255'],
-            'tuition_fee'             => ['nullable', 'numeric', 'min:0'],
-            'tuition_fee_words'       => ['nullable', 'string', 'max:255'],
-            'registration_receipt_no' => ['nullable', 'string', 'max:100'],
-            'tuition_receipt_no'      => ['nullable', 'string', 'max:100'],
-            'accountant_name'         => ['nullable', 'string', 'max:255'],
-            'registrar_name'          => ['nullable', 'string', 'max:255'],
-            'photo'                   => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'finance_status'          => ['nullable', 'in:pending,paid,partial'],
+            // Personal and residence
+            'occupation' => ['nullable', 'string', 'max:255'],
+            'appointment_date' => ['nullable', 'date'],
+            'state' => ['nullable', 'string', 'max:255'],
+            'district' => ['nullable', 'string', 'max:255'],
+            'block' => ['nullable', 'string', 'max:255'],
+
+            // Previous certificate
+            'certificate_type' => ['nullable', 'string', 'max:255'],
+            'certificate_date' => ['nullable', 'date'],
+            'certificate_score' => ['nullable', 'string', 'max:255'],
+            'academic_notes' => ['nullable', 'string', 'max:5000'],
+
+            // Financial information: actual database columns
+            'registration_fee' => ['nullable', 'numeric', 'min:0'],
+            'registration_fee_words' => ['nullable', 'string', 'max:255'],
+            'tuition_fee' => ['nullable', 'numeric', 'min:0'],
+            'tuition_fee_words' => ['nullable', 'string', 'max:255'],
+            'registration_receipt_no' => ['nullable', 'string', 'max:255'],
+            'tuition_receipt_no' => ['nullable', 'string', 'max:255'],
+            'accountant_name' => ['nullable', 'string', 'max:255'],
+            'registrar_name' => ['nullable', 'string', 'max:255'],
+
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+
+            'finance_status' => ['nullable', 'in:pending,paid,partial'],
         ]);
 
-        // لا نغيّر البريد الحالي إذا تُرك الحقل فارغاً.
+        // Keep the current email if the field is left empty.
         $email = $validated['email'] ?? null;
         unset($validated['email']);
 
-        if ($request->hasFile('photo')) {
-            if ($student->photo) {
-                Storage::disk('public')->delete($student->photo);
-            }
+        // Never allow the form to change the student's account or student number.
+        unset($validated['user_id'], $validated['student_number']);
 
-            $validated['photo'] = $request->file('photo')->store('students/photos', 'public');
+        $oldPhoto = $student->photo;
+        $newPhoto = null;
+
+        if ($request->hasFile('photo')) {
+            $newPhoto = $request->file('photo')->store('students/photos', 'public');
+            $validated['photo'] = $newPhoto;
         }
 
-        $fields = [
+        $auditFields = [
             'program_id',
-            'national_id',
-            'phone',
-            'status',
+            'batch_id',
             'full_name',
+            'email',
+            'national_id',
+            'date_of_birth',
+            'gender',
+            'phone',
+            'address',
+            'enrollment_date',
+            'project_defended_at',
+            'status',
+            'next_of_kin_name',
+            'next_of_kin_phone',
+            'mother_name',
+            'mother_phone',
+            'occupation',
+            'appointment_date',
             'state',
             'district',
+            'block',
+            'certificate_type',
+            'certificate_date',
+            'certificate_score',
+            'academic_notes',
+            'registration_fee',
+            'registration_fee_words',
+            'tuition_fee',
+            'tuition_fee_words',
+            'registration_receipt_no',
+            'tuition_receipt_no',
+            'accountant_name',
+            'registrar_name',
+            'photo',
             'finance_status',
         ];
 
-        $old = $student->only($fields);
+        $old = $student->only($auditFields);
 
-        DB::transaction(function () use ($student, $validated, $email) {
-            $student->update($validated);
+        if ($email !== null && $email !== '') {
+            $old['email'] = $student->email;
+        }
 
-            if ($email !== null && $email !== '') {
-                $student->email = $email;
-                $student->save();
+        try {
+            DB::transaction(function () use ($student, $validated, $email) {
+                $student->update($validated);
 
-                $student->user?->update([
-                    'email' => $email,
-                ]);
+                if ($email !== null && $email !== '') {
+                    $student->email = $email;
+                    $student->save();
+
+                    $student->user?->update([
+                        'email' => $email,
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($newPhoto) {
+                Storage::disk('public')->delete($newPhoto);
             }
-        });
 
-        $new = $student->only($fields);
+            throw $exception;
+        }
+
+        // Delete the previous image only after the database update succeeds.
+        if ($newPhoto && $oldPhoto && $oldPhoto !== $newPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
+
+        $student->refresh();
+
+        $new = $student->only($auditFields);
+
+        if ($email !== null && $email !== '') {
+            $new['email'] = $student->email;
+        }
 
         app(AuditService::class)->log(
             'updated',

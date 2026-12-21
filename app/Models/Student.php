@@ -29,6 +29,7 @@ class Student extends Model
         'phone',
         'address',
         'enrollment_date',
+        'project_defended_at',
         'status',
 
         // Contacts
@@ -48,6 +49,8 @@ class Student extends Model
         'certificate_date',
         'certificate_score',
         'academic_notes',
+
+        // Financial information
         'registration_fee',
         'registration_fee_words',
         'tuition_fee',
@@ -65,14 +68,15 @@ class Student extends Model
     protected function casts(): array
     {
         return [
-            'gender'           => StudentGender::class,
-            'status'           => StudentStatus::class,
-            'date_of_birth'    => 'date',
-            'enrollment_date'  => 'date',
+            'gender' => StudentGender::class,
+            'status' => StudentStatus::class,
+            'date_of_birth' => 'date',
+            'enrollment_date' => 'date',
+            'project_defended_at' => 'date',
             'appointment_date' => 'date',
             'certificate_date' => 'date',
             'registration_fee' => 'decimal:2',
-            'tuition_fee'      => 'decimal:2',
+            'tuition_fee' => 'decimal:2',
         ];
     }
 
@@ -130,6 +134,13 @@ class Student extends Model
         return $this->hasMany(StudentIdCardReplacementRequest::class);
     }
 
+    // Certificate requests
+
+    public function certificateRequests(): HasMany
+    {
+        return $this->hasMany(CertificateRequest::class);
+    }
+
     // Scopes
 
     public function scopeActive($query)
@@ -162,10 +173,10 @@ class Student extends Model
     public function getFinanceStatusLabelAttribute(): string
     {
         return match ($this->finance_status) {
-            'paid'    => 'Ù…Ø¯ÙÙˆØ¹',
-            'partial' => 'Ù…Ø¯ÙÙˆØ¹ Ø¬Ø²Ø¦ÙŠØ§Ù‹',
-            'waived'  => 'Ù…Ø¹ÙÙ‰',
-            default   => 'Ù…Ø¹Ù„Ù‚',
+            'paid' => 'مدفوع',
+            'partial' => 'مدفوع جزئياً',
+            'waived' => 'معفى',
+            default => 'معلق',
         };
     }
 
@@ -178,6 +189,6 @@ class Student extends Model
     {
         return filled($this->full_name)
             ? $this->full_name
-            : ($this->user?->name ?? 'â€”');
+            : ($this->user?->name ?? '—');
     }
 }

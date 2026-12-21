@@ -3,319 +3,487 @@
 @section('title', 'تفاصيل لائحة الرسوم')
 
 @section('content')
-
 <style>
-    .fee-schedules-page {
-        --fee-border: var(--bs-border-color);
-        --fee-muted: var(--bs-secondary-color);
-        --fee-brand: var(--color-brand-800);
+    .fee-show {
+        --fee-brand: #0d9488;
+        --fee-brand-dark: #115e59;
+        --fee-soft: rgba(13,148,136,.09);
+        color: var(--text);
     }
 
-    /* الأزرار */
-    .fee-schedules-page .btn:not(.btn-close) {
-        box-shadow: none;
-        border-radius: .45rem;
-        transition: background-color .15s ease, border-color .15s ease;
-    }
-
-    .fee-schedules-page .btn-primary,
-    .fee-schedules-page .btn-success {
-        background: var(--color-brand-800);
-        border-color: var(--color-brand-800);
-        color: #fff;
-    }
-
-    .fee-schedules-page .btn-primary:hover,
-    .fee-schedules-page .btn-success:hover {
-        background: var(--color-brand-900);
-        border-color: var(--color-brand-900);
-        color: #fff;
-    }
-
-    .fee-schedules-page .btn-outline-primary {
-        color: var(--color-brand-800);
-        border-color: var(--color-brand-800);
-    }
-
-    .fee-schedules-page .btn-outline-primary:hover {
-        background: var(--color-brand-800);
-        border-color: var(--color-brand-800);
-        color: #fff;
-    }
-
-    .fee-schedules-page .btn:focus-visible {
-        outline: 2px solid var(--color-brand-700);
-        outline-offset: 2px;
-        box-shadow: none;
-    }
-
-    .fee-schedules-page .pagination .page-item.active .page-link {
-        background: var(--color-brand-800);
-        border-color: var(--color-brand-800);
-        color: #fff;
-    }
-
-    .fee-schedules-page .pagination .page-link {
-        color: var(--color-brand-800);
-    }
-
-    /* رأس الصفحة */
-    .fee-page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .fee-page-header h2 {
-        font-size: 1.45rem;
-        font-weight: 750;
-        margin-bottom: .35rem;
-    }
-
-    .fee-page-subtitle {
-        color: var(--fee-muted);
-        font-size: .9rem;
-        margin: 0;
-    }
-
-    /* حالة اللائحة */
-    .fee-status-panel {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem 1.2rem;
-        border: 1px solid var(--fee-border);
-        border-right: 4px solid var(--fee-brand);
-        border-radius: .55rem;
-        margin-bottom: 1.25rem;
-        background: var(--bs-body-bg);
-    }
-
-    .fee-status-panel.status-draft {
-        border-right-color: var(--bs-warning);
-    }
-
-    .fee-status-panel.status-approved {
-        border-right-color: var(--bs-success);
-    }
-
-    .fee-status-panel.status-superseded {
-        border-right-color: var(--bs-secondary);
-    }
-
-    .fee-status-title {
-        font-weight: 700;
-        margin-bottom: .25rem;
-    }
-
-    .fee-status-description {
-        color: var(--fee-muted);
-        font-size: .85rem;
-        margin: 0;
-    }
-
-    /* شبكة ملخص اللائحة */
-    .fee-summary-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: .85rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .fee-summary-card {
-        min-width: 0;
-        border: 1px solid var(--fee-border);
-        border-radius: .55rem;
-        background: var(--bs-body-bg);
-        padding: 1rem 1.1rem;
-    }
-
-    .fee-summary-label {
-        display: block;
-        color: var(--fee-muted);
-        font-size: .8rem;
-        font-weight: 500;
-        margin-bottom: .55rem;
-    }
-
-    .fee-summary-value {
-        color: var(--bs-body-color);
-        font-size: 1rem;
-        font-weight: 700;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    .fee-summary-value.amount {
-        font-size: 1.35rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .fee-summary-note {
-        display: block;
-        color: var(--fee-muted);
-        font-size: .75rem;
-        line-height: 1.6;
-        margin-top: .35rem;
-    }
-
-    /* أقسام الصفحة */
-    .fee-section {
-        background: var(--bs-body-bg);
-        border: 1px solid var(--fee-border);
-        border-radius: .6rem;
-        margin-bottom: 1.25rem;
+    .fee-show .fee-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
         overflow: hidden;
     }
 
-    .fee-section-header {
+    .fee-show .fee-card-header {
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
         flex-wrap: wrap;
-        gap: .75rem;
-        padding: .9rem 1.15rem;
-        border-bottom: 1px solid var(--fee-border);
+        gap: 12px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
     }
 
-    .fee-section-title {
-        font-size: 1rem;
+    .fee-show .fee-card-body {
+        padding: 20px;
+    }
+
+    .fee-show .fee-heading-icon {
+        display: flex;
+        width: 40px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: var(--fee-soft);
+        color: var(--fee-brand);
+        font-size: 18px;
+    }
+
+    .fee-show .fee-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 8px;
+        padding: 9px 15px;
+        font-size: 12px;
         font-weight: 700;
-        margin: 0;
+        transition: background .18s ease, border-color .18s ease;
     }
 
-    .fee-section-body {
-        padding: 1.15rem;
+    .fee-show .fee-button-primary {
+        background: var(--fee-brand-dark);
+        border: 1px solid var(--fee-brand-dark);
+        color: white;
     }
 
-    /* تفاصيل المعلومات */
-    .fee-details-grid {
+    .fee-show .fee-button-primary:hover {
+        background: #134e4a;
+        color: white;
+    }
+
+    .fee-show .fee-button-secondary {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+
+    .fee-show .fee-button-secondary:hover {
+        background: var(--surface-2);
+    }
+
+    .fee-show .fee-button-danger {
+        background: transparent;
+        border: 1px solid #dc2626;
+        color: #dc2626;
+    }
+
+    .fee-show .fee-button-danger:hover {
+        background: rgba(220,38,38,.08);
+    }
+
+    .fee-show .fee-button:focus-visible,
+    .fee-show button:focus-visible,
+    .fee-show a:focus-visible {
+        outline: 2px solid var(--fee-brand);
+        outline-offset: 3px;
+    }
+
+    .fee-show .fee-status-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        border-right: 4px solid var(--fee-brand);
+        border-radius: 12px;
+        background: var(--surface);
+    }
+
+    .fee-show .fee-status-panel.status-draft {
+        border-right-color: #d97706;
+    }
+
+    .fee-show .fee-status-panel.status-approved {
+        border-right-color: #16a34a;
+    }
+
+    .fee-show .fee-status-panel.status-superseded {
+        border-right-color: #64748b;
+    }
+
+    .fee-show .fee-status-description {
+        margin-top: 5px;
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .fee-show .fee-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-show .status-badge-draft {
+        color: #b45309;
+        background: rgba(245,158,11,.12);
+        border: 1px solid rgba(245,158,11,.3);
+    }
+
+    .fee-show .status-badge-approved {
+        color: #15803d;
+        background: rgba(34,197,94,.10);
+        border: 1px solid rgba(34,197,94,.25);
+    }
+
+    .fee-show .status-badge-superseded {
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+    }
+
+    .fee-show .fee-summary-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 2rem;
-        row-gap: 1.25rem;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 13px;
     }
 
-    .fee-detail-item {
+    .fee-show .fee-summary-item {
         min-width: 0;
+        padding: 17px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
     }
 
-    .fee-detail-label {
+    .fee-show .fee-summary-label {
         display: block;
-        color: var(--fee-muted);
-        font-size: .8rem;
-        margin-bottom: .3rem;
+        margin-bottom: 9px;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
     }
 
-    .fee-detail-value {
-        font-weight: 600;
+    .fee-show .fee-summary-value {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 750;
+        line-height: 1.7;
         overflow-wrap: anywhere;
     }
 
-    .fee-detail-item.full-width {
+    .fee-show .fee-summary-amount {
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fee-show .fee-summary-note {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-muted);
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .fee-show .fee-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 22px 30px;
+    }
+
+    .fee-show .fee-detail-item {
+        min-width: 0;
+    }
+
+    .fee-show .fee-detail-item.full {
         grid-column: 1 / -1;
     }
 
-    /* النماذج */
-    .fee-schedules-page .form-label {
-        font-size: .88rem;
+    .fee-show .fee-detail-label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--text-muted);
+        font-size: 11px;
     }
 
-    .fee-schedules-page .form-control,
-    .fee-schedules-page .form-select {
-        min-height: 42px;
-    }
-
-    .fee-schedules-page textarea.form-control {
-        min-height: auto;
-    }
-
-    /* جدول البنود */
-    .fee-items-table {
-        margin-bottom: 0;
-        min-width: 760px;
-    }
-
-    .fee-items-table thead th {
-        background: var(--bs-tertiary-bg);
-        color: var(--bs-secondary-color);
-        font-size: .82rem;
+    .fee-show .fee-detail-value {
+        color: var(--text);
+        font-size: 13px;
         font-weight: 650;
-        white-space: nowrap;
-        padding: .85rem .75rem;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
     }
 
-    .fee-items-table tbody td {
-        padding: .85rem .75rem;
+    .fee-show .fee-control {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
     }
 
-    .fee-items-table tfoot th {
-        padding: .9rem .75rem;
+    .fee-show .fee-control:focus {
+        border-color: var(--fee-brand);
+        box-shadow: 0 0 0 3px rgba(13,148,136,.12);
     }
 
-    .fee-schedules-page .empty-items {
-        padding: 3rem 1rem;
-        text-align: center;
-        color: var(--fee-muted);
+    .fee-show .fee-control::placeholder {
+        color: var(--text-muted);
     }
 
-    /* إجراءات اللائحة */
-    .fee-action-warning {
-        padding: .85rem 1rem;
-        border: 1px solid var(--bs-warning-border-subtle);
-        border-radius: .45rem;
-        background: var(--bs-warning-bg-subtle);
-        color: var(--bs-body-color);
-        font-size: .87rem;
+    .fee-show .fee-control option {
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .fee-show .fee-label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .fee-show .fee-hint {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-muted);
+        font-size: 10px;
         line-height: 1.7;
-        margin-bottom: 1rem;
     }
 
-    @media (max-width: 991.98px) {
-        .fee-summary-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    .fee-show .fee-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .fee-show .fee-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        text-align: right;
+    }
+
+    .fee-show .fee-table thead {
+        background: var(--surface-2);
+    }
+
+    .fee-show .fee-table th {
+        padding: 14px 13px;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .fee-show .fee-table td {
+        padding: 14px 13px;
+        color: var(--text);
+        font-size: 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .fee-show .fee-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .fee-show .fee-table tbody tr:hover {
+        background: var(--surface-2);
+    }
+
+    .fee-show .fee-table tfoot {
+        background: var(--surface-2);
+    }
+
+    .fee-show .fee-table tfoot th {
+        color: var(--text);
+        font-size: 12px;
+        border-top: 1px solid var(--border);
+        border-bottom: 0;
+    }
+
+    .fee-show .fee-code {
+        display: inline-block;
+        padding: 4px 7px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 11px;
+    }
+
+    .fee-show .fee-item-badge {
+        display: inline-flex;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-show .badge-required {
+        color: #0f766e;
+        background: rgba(13,148,136,.12);
+    }
+
+    .fee-show .badge-optional {
+        color: #0369a1;
+        background: rgba(14,165,233,.12);
+    }
+
+    .fee-show .badge-active {
+        color: #15803d;
+        background: rgba(34,197,94,.12);
+    }
+
+    .fee-show .badge-inactive {
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+    }
+
+    .fee-show .fee-empty {
+        padding: 45px 15px;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .fee-show .fee-warning {
+        padding: 14px 16px;
+        border: 1px solid rgba(217,119,6,.3);
+        border-radius: 9px;
+        background: rgba(245,158,11,.08);
+        color: var(--text);
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .fee-show .fee-action-area {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .fee-show .fee-alert {
+        border-radius: 9px;
+        padding: 13px 16px;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .fee-show .fee-alert-success {
+        border: 1px solid rgba(22,163,74,.3);
+        background: rgba(34,197,94,.08);
+        color: #15803d;
+    }
+
+    .fee-show .fee-alert-danger {
+        border: 1px solid rgba(220,38,38,.3);
+        background: rgba(239,68,68,.08);
+        color: #dc2626;
+    }
+
+    .fee-show .fee-modal .modal-content {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .fee-show .fee-modal .modal-header,
+    .fee-show .fee-modal .modal-footer {
+        border-color: var(--border);
+    }
+
+    .fee-show .fee-modal .modal-header {
+        padding: 17px 20px;
+    }
+
+    .fee-show .fee-modal .modal-body {
+        padding: 20px;
+    }
+
+    .fee-show .fee-modal .btn-close {
+        margin: 0;
+    }
+
+    .fee-show .fee-modal .form-check-label {
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .fee-show .fee-modal .form-check-input {
+        float: right;
+        margin-left: 8px;
+        margin-right: 0;
+    }
+
+    .fee-show .fee-modal .modal-footer {
+        padding: 14px 20px;
+    }
+
+    @media(max-width: 991px) {
+        .fee-show .fee-summary-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
         }
     }
 
-    @media (max-width: 575.98px) {
-        .fee-summary-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: .65rem;
+    @media(max-width: 575px) {
+        .fee-show .fee-summary-grid,
+        .fee-show .fee-detail-grid {
+            grid-template-columns: 1fr;
         }
 
-        .fee-summary-card {
-            padding: .9rem 1rem;
-        }
-
-        .fee-details-grid {
-            grid-template-columns: minmax(0, 1fr);
-            row-gap: 1rem;
-        }
-
-        .fee-detail-item.full-width {
+        .fee-show .fee-detail-item.full {
             grid-column: auto;
         }
 
-        .fee-page-header {
-            align-items: flex-start;
+        .fee-show .fee-card-body {
+            padding: 16px;
         }
 
-        .fee-page-header h2 {
-            font-size: 1.25rem;
+        .fee-show .fee-card-header {
+            padding: 15px 16px;
         }
 
-        .fee-section-body {
-            padding: .9rem;
+        .fee-show .fee-summary-item {
+            padding: 14px;
+        }
+
+        .fee-show .fee-page-actions {
+            width: 100%;
+        }
+
+        .fee-show .fee-page-actions a {
+            flex: 1;
         }
     }
 </style>
 
-<div class="container-fluid py-4 fee-schedules-page" dir="rtl">
+<div class="fee-show mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8" dir="rtl">
 
     @php
         $isDraft = $feeSchedule->status === 'draft';
@@ -323,52 +491,64 @@
         $totalAmount = $feeSchedule->items->where('is_active', true)->sum('amount');
     @endphp
 
-    {{-- رأس الصفحة --}}
-    <div class="fee-page-header">
+    {{-- Page header --}}
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2>تفاصيل لائحة الرسوم</h2>
-            <p class="fee-page-subtitle">
+            <div class="mb-2 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                <a href="{{ route('registrar.fee-schedules.index') }}" class="hover:text-brand-700">
+                    لوائح الرسوم
+                </a>
+                <i class="bi bi-chevron-left text-[10px]"></i>
+                <span class="text-[var(--text)]">تفاصيل اللائحة</span>
+            </div>
+
+            <h1 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+                تفاصيل لائحة الرسوم
+            </h1>
+
+            <p class="mt-2 text-sm text-[var(--text-muted)]">
                 {{ $feeSchedule->title }}
-                — الإصدار {{ $feeSchedule->version }}
+                <span class="mx-1">·</span>
+                الإصدار {{ $feeSchedule->version }}
             </p>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="fee-page-actions flex flex-wrap gap-2">
             <a href="{{ route('registrar.fee-schedules.index') }}"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-right me-1"></i>
-                العودة للوائح
+               class="fee-button fee-button-secondary">
+                <i class="bi bi-arrow-right"></i>
+                العودة للقائمة
             </a>
 
             @if($isDraft)
                 <a href="{{ route('registrar.fee-schedules.edit', $feeSchedule) }}"
-                   class="btn btn-primary">
-                    <i class="bi bi-pencil me-1"></i>
+                   class="fee-button fee-button-primary">
+                    <i class="bi bi-pencil"></i>
                     تعديل بيانات اللائحة
                 </a>
             @endif
         </div>
     </div>
 
-    {{-- رسائل النظام --}}
+    {{-- System messages --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="fee-alert fee-alert-success mb-4" role="alert">
+            <i class="bi bi-check-circle ms-1"></i>
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
+        <div class="fee-alert fee-alert-danger mb-4" role="alert">
+            <i class="bi bi-exclamation-circle ms-1"></i>
             {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger">
+        <div class="fee-alert fee-alert-danger mb-4" role="alert">
             <strong>يرجى مراجعة البيانات التالية:</strong>
-            <ul class="mb-0 mt-2">
+            <ul class="mb-0 mt-2 list-inside list-disc">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -376,10 +556,10 @@
         </div>
     @endif
 
-    {{-- حالة اللائحة --}}
-    <div class="fee-status-panel {{ $isDraft ? 'status-draft' : ($isApproved ? 'status-approved' : 'status-superseded') }}">
+    {{-- Schedule status --}}
+    <div class="fee-status-panel status-{{ $feeSchedule->status }} mb-5">
         <div>
-            <div class="fee-status-title">
+            <h2 class="text-sm font-bold text-[var(--text)]">
                 @if($isDraft)
                     هذه اللائحة مسودة ولم يتم اعتمادها بعد.
                 @elseif($isApproved)
@@ -387,80 +567,101 @@
                 @else
                     هذا إصدار سابق تم استبداله بإصدار أحدث.
                 @endif
-            </div>
+            </h2>
 
             <p class="fee-status-description">
                 @if($isDraft)
-                    يمكنك إضافة البنود وتعديلها قبل الاعتماد.
+                    يمكنك إضافة البنود وتعديلها ومراجعتها قبل الاعتماد.
                 @elseif($isApproved)
                     لا يمكن تعديل بنود هذا الإصدار بعد اعتماده.
                 @else
-                    للاطلاع والأرشفة فقط، ويمكن إنشاء إصدار جديد منها.
+                    هذا الإصدار محفوظ للأرشفة والاطلاع، ويمكن إنشاء إصدار جديد منه.
                 @endif
             </p>
         </div>
 
         @if($isDraft)
-            <span class="badge bg-warning text-dark px-3 py-2">مسودة</span>
+            <span class="fee-status-badge status-badge-draft">
+                <i class="bi bi-pencil-square"></i>
+                مسودة
+            </span>
         @elseif($isApproved)
-            <span class="badge bg-success px-3 py-2">معتمدة</span>
+            <span class="fee-status-badge status-badge-approved">
+                <i class="bi bi-patch-check"></i>
+                معتمدة
+            </span>
         @else
-            <span class="badge bg-secondary px-3 py-2">إصدار سابق</span>
+            <span class="fee-status-badge status-badge-superseded">
+                <i class="bi bi-archive"></i>
+                إصدار سابق
+            </span>
         @endif
     </div>
 
-    {{-- ملخص بيانات اللائحة --}}
-    <div class="fee-summary-grid">
+    {{-- Summary --}}
+    <div class="fee-summary-grid mb-5">
 
-        <div class="fee-summary-card">
+        <div class="fee-summary-item">
             <span class="fee-summary-label">البرنامج الأكاديمي</span>
             <div class="fee-summary-value">
                 {{ $feeSchedule->batch?->program?->name ?? '—' }}
             </div>
         </div>
 
-        <div class="fee-summary-card">
+        <div class="fee-summary-item">
             <span class="fee-summary-label">الدفعة الدراسية</span>
             <div class="fee-summary-value">
                 {{ $feeSchedule->batch?->name ?? '—' }}
             </div>
             @if($feeSchedule->batch?->code)
-                <small class="fee-summary-note">
-                    {{ $feeSchedule->batch->code }}
-                </small>
+                <span class="fee-summary-note">
+                    رمز الدفعة: {{ $feeSchedule->batch->code }}
+                </span>
             @endif
         </div>
 
-        <div class="fee-summary-card">
+        <div class="fee-summary-item">
             <span class="fee-summary-label">رقم الإصدار</span>
             <div class="fee-summary-value">
                 الإصدار {{ $feeSchedule->version }}
             </div>
         </div>
 
-        <div class="fee-summary-card">
+        <div class="fee-summary-item">
             <span class="fee-summary-label">إجمالي البنود النشطة</span>
-            <div class="fee-summary-value amount">
+            <div class="fee-summary-value fee-summary-amount">
                 {{ number_format($totalAmount, 2) }}
             </div>
-            <small class="fee-summary-note">
+            <span class="fee-summary-note">
                 مجموع البنود النشطة، الإلزامية والاختيارية.
-            </small>
-            <small class="fee-summary-note">
+            </span>
+            <span class="fee-summary-note">
                 لا يمثل بالضرورة إجمالي الرسوم الإلزامية.
-            </small>
+            </span>
         </div>
 
     </div>
 
-    {{-- معلومات اللائحة --}}
-    <section class="fee-section">
-        <div class="fee-section-header">
-            <h5 class="fee-section-title">معلومات اللائحة</h5>
+    {{-- Schedule information --}}
+    <section class="fee-card mb-5">
+        <div class="fee-card-header">
+            <div class="flex items-center gap-3">
+                <div class="fee-heading-icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-[var(--text)]">
+                        معلومات اللائحة
+                    </h2>
+                    <p class="mt-1 text-xs text-[var(--text-muted)]">
+                        البيانات الأساسية وتفاصيل السريان والاعتماد.
+                    </p>
+                </div>
+            </div>
         </div>
 
-        <div class="fee-section-body">
-            <div class="fee-details-grid">
+        <div class="fee-card-body">
+            <div class="fee-detail-grid">
 
                 <div class="fee-detail-item">
                     <span class="fee-detail-label">عنوان اللائحة</span>
@@ -505,7 +706,7 @@
                 @endif
 
                 @if($feeSchedule->notes)
-                    <div class="fee-detail-item full-width">
+                    <div class="fee-detail-item full">
                         <span class="fee-detail-label">الملاحظات</span>
                         <div class="fee-detail-value">{{ $feeSchedule->notes }}</div>
                     </div>
@@ -515,99 +716,108 @@
         </div>
     </section>
 
-    {{-- إضافة بند رسوم --}}
+    {{-- Add fee item --}}
     @if($isDraft)
-        <section class="fee-section">
-            <div class="fee-section-header">
-                <h5 class="fee-section-title">
-                    <i class="bi bi-plus-circle me-1"></i>
-                    إضافة بند رسوم
-                </h5>
+        <section class="fee-card mb-5">
+            <div class="fee-card-header">
+                <div class="flex items-center gap-3">
+                    <div class="fee-heading-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-[var(--text)]">
+                            إضافة بند رسوم
+                        </h2>
+                        <p class="mt-1 text-xs text-[var(--text-muted)]">
+                            أضف بنداً جديداً إلى مسودة اللائحة.
+                        </p>
+                    </div>
+                </div>
             </div>
 
-            <div class="fee-section-body">
+            <div class="fee-card-body">
                 <form method="POST"
                       action="{{ route('registrar.fee-schedules.items.store', $feeSchedule) }}">
                     @csrf
 
-                    <div class="row g-3">
+                    <div class="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">
-                                اسم البند <span class="text-danger">*</span>
+                        <div>
+                            <label class="fee-label">
+                                اسم البند <span class="text-red-600">*</span>
                             </label>
                             <input type="text"
                                    name="name"
                                    value="{{ old('name') }}"
-                                   class="form-control"
+                                   class="fee-control"
                                    maxlength="150"
                                    placeholder="مثال: الرسوم الدراسية"
                                    required>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">
-                                رمز البند <span class="text-danger">*</span>
+                        <div>
+                            <label class="fee-label">
+                                رمز البند <span class="text-red-600">*</span>
                             </label>
                             <input type="text"
                                    name="code"
                                    value="{{ old('code') }}"
-                                   class="form-control"
+                                   class="fee-control"
                                    maxlength="50"
                                    placeholder="مثال: TUITION"
                                    required>
-                            <small class="text-muted">يجب أن يكون الرمز فريداً داخل اللائحة.</small>
+                            <span class="fee-hint">
+                                يجب أن يكون الرمز فريداً داخل اللائحة.
+                            </span>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">
-                                المبلغ <span class="text-danger">*</span>
+                        <div>
+                            <label class="fee-label">
+                                المبلغ <span class="text-red-600">*</span>
                             </label>
                             <input type="number"
                                    name="amount"
                                    value="{{ old('amount') }}"
-                                   class="form-control"
+                                   class="fee-control"
                                    min="0.01"
                                    max="9999999999.99"
                                    step="0.01"
                                    required>
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">ترتيب العرض</label>
+                        <div>
+                            <label class="fee-label">ترتيب العرض</label>
                             <input type="number"
                                    name="sort_order"
                                    value="{{ old('sort_order', 0) }}"
-                                   class="form-control"
+                                   class="fee-control"
                                    min="0"
                                    max="65535">
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">وصف البند</label>
+                        <div class="md:col-span-2">
+                            <label class="fee-label">وصف البند</label>
                             <textarea name="description"
-                                      rows="2"
-                                      class="form-control"
+                                      rows="3"
+                                      class="fee-control"
                                       placeholder="وصف اختياري للبند...">{{ old('description') }}</textarea>
                         </div>
 
-                        <div class="col-12">
-                            <div class="form-check">
+                        <div class="md:col-span-2">
+                            <label class="inline-flex cursor-pointer items-center gap-3 text-sm font-semibold text-[var(--text)]">
                                 <input type="checkbox"
                                        name="is_required"
                                        value="1"
-                                       class="form-check-input"
+                                       class="size-4 accent-teal-700"
                                        id="is_required"
                                        @checked(old('is_required', true))>
-                                <label class="form-check-label fw-semibold" for="is_required">
-                                    بند إلزامي
-                                </label>
-                            </div>
+                                بند إلزامي
+                            </label>
                         </div>
 
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-plus-lg me-1"></i>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="fee-button fee-button-primary">
+                                <i class="bi bi-plus-lg"></i>
                                 إضافة البند
                             </button>
                         </div>
@@ -618,20 +828,33 @@
         </section>
     @endif
 
-    {{-- جدول بنود الرسوم --}}
-    <section class="fee-section">
-        <div class="fee-section-header">
-            <h5 class="fee-section-title">بنود الرسوم</h5>
-            <span class="badge bg-primary">
+    {{-- Fee items table --}}
+    <section class="fee-card mb-5">
+        <div class="fee-card-header">
+            <div class="flex items-center gap-3">
+                <div class="fee-heading-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-[var(--text)]">
+                        بنود الرسوم
+                    </h2>
+                    <p class="mt-1 text-xs text-[var(--text-muted)]">
+                        تفاصيل المبالغ وتصنيف وحالة كل بند.
+                    </p>
+                </div>
+            </div>
+
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs font-bold text-[var(--text)]">
                 {{ $feeSchedule->items->count() }} بند
             </span>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle fee-items-table">
+        <div class="fee-table-wrap">
+            <table class="fee-table">
                 <thead>
                     <tr>
-                        <th class="px-3">#</th>
+                        <th class="px-4">#</th>
                         <th>اسم البند</th>
                         <th>الرمز</th>
                         <th>المبلغ</th>
@@ -646,45 +869,47 @@
                 <tbody>
                     @forelse($feeSchedule->items as $index => $item)
                         <tr>
-                            <td class="px-3">{{ $index + 1 }}</td>
+                            <td class="px-4">{{ $index + 1 }}</td>
 
                             <td>
-                                <div class="fw-semibold">{{ $item->name }}</div>
+                                <div class="font-bold">{{ $item->name }}</div>
                                 @if($item->description)
-                                    <small class="text-muted">{{ $item->description }}</small>
+                                    <div class="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+                                        {{ $item->description }}
+                                    </div>
                                 @endif
                             </td>
 
                             <td>
-                                <code>{{ $item->code }}</code>
+                                <code class="fee-code">{{ $item->code }}</code>
                             </td>
 
-                            <td class="fw-bold">
+                            <td class="font-bold tabular-nums">
                                 {{ number_format((float) $item->amount, 2) }}
                             </td>
 
                             <td>
                                 @if($item->is_required)
-                                    <span class="badge bg-primary">إلزامي</span>
+                                    <span class="fee-item-badge badge-required">إلزامي</span>
                                 @else
-                                    <span class="badge bg-info text-dark">اختياري</span>
+                                    <span class="fee-item-badge badge-optional">اختياري</span>
                                 @endif
                             </td>
 
                             <td>
                                 @if($item->is_active)
-                                    <span class="badge bg-success">نشط</span>
+                                    <span class="fee-item-badge badge-active">نشط</span>
                                 @else
-                                    <span class="badge bg-secondary">غير نشط</span>
+                                    <span class="fee-item-badge badge-inactive">غير نشط</span>
                                 @endif
                             </td>
 
                             @if($isDraft)
-                                <td class="text-center">
-                                    <div class="d-flex justify-content-center flex-wrap gap-1">
+                                <td>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
 
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
+                                                class="fee-button fee-button-secondary !min-h-8 !px-3 !py-1"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editItem{{ $item->id }}"
                                                 title="تعديل البند">
@@ -698,7 +923,7 @@
                                             @method('DELETE')
 
                                             <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
+                                                    class="fee-button fee-button-danger !min-h-8 !px-3 !py-1"
                                                     title="حذف البند">
                                                 <i class="bi bi-trash"></i>
                                             </button>
@@ -711,10 +936,12 @@
                     @empty
                         <tr>
                             <td colspan="{{ $isDraft ? 7 : 6 }}">
-                                <div class="empty-items">
-                                    <i class="bi bi-receipt fs-2"></i>
-                                    <h6 class="fw-bold mt-3">لا توجد بنود رسوم</h6>
-                                    <p class="small mb-0">
+                                <div class="fee-empty">
+                                    <i class="bi bi-receipt text-3xl"></i>
+                                    <h3 class="mt-3 text-sm font-bold text-[var(--text)]">
+                                        لا توجد بنود رسوم
+                                    </h3>
+                                    <p class="mt-2 text-xs">
                                         أضف بنود الرسوم لهذه اللائحة.
                                     </p>
                                 </div>
@@ -724,10 +951,12 @@
                 </tbody>
 
                 @if($feeSchedule->items->isNotEmpty())
-                    <tfoot class="table-light">
+                    <tfoot>
                         <tr>
-                            <th colspan="3" class="px-3">إجمالي البنود النشطة</th>
-                            <th class="fw-bold">
+                            <th colspan="3" class="px-4">
+                                إجمالي البنود النشطة
+                            </th>
+                            <th class="font-bold tabular-nums">
                                 {{ number_format($totalAmount, 2) }}
                             </th>
                             <th colspan="{{ $isDraft ? 3 : 2 }}"></th>
@@ -738,10 +967,10 @@
         </div>
     </section>
 
-    {{-- نوافذ تعديل البنود --}}
+    {{-- Edit item modals --}}
     @if($isDraft)
         @foreach($feeSchedule->items as $item)
-            <div class="modal fade"
+            <div class="modal fade fee-modal"
                  id="editItem{{ $item->id }}"
                  tabindex="-1"
                  aria-hidden="true">
@@ -754,7 +983,9 @@
                             @method('PUT')
 
                             <div class="modal-header">
-                                <h5 class="modal-title fw-bold">تعديل بند الرسوم</h5>
+                                <h5 class="modal-title text-sm font-bold">
+                                    تعديل بند الرسوم
+                                </h5>
                                 <button type="button"
                                         class="btn-close ms-0"
                                         data-bs-dismiss="modal"
@@ -762,77 +993,75 @@
                             </div>
 
                             <div class="modal-body">
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">اسم البند</label>
+                                <div class="mb-4">
+                                    <label class="fee-label">اسم البند</label>
                                     <input type="text"
                                            name="name"
                                            value="{{ $item->name }}"
-                                           class="form-control"
+                                           class="fee-control"
                                            maxlength="150"
                                            required>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">رمز البند</label>
+                                <div class="mb-4">
+                                    <label class="fee-label">رمز البند</label>
                                     <input type="text"
                                            name="code"
                                            value="{{ $item->code }}"
-                                           class="form-control"
+                                           class="fee-control"
                                            maxlength="50"
                                            required>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">المبلغ</label>
+                                <div class="mb-4">
+                                    <label class="fee-label">المبلغ</label>
                                     <input type="number"
                                            name="amount"
                                            value="{{ $item->amount }}"
-                                           class="form-control"
+                                           class="fee-control"
                                            min="0.01"
                                            max="9999999999.99"
                                            step="0.01"
                                            required>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">ترتيب العرض</label>
+                                <div class="mb-4">
+                                    <label class="fee-label">ترتيب العرض</label>
                                     <input type="number"
                                            name="sort_order"
                                            value="{{ $item->sort_order }}"
-                                           class="form-control"
+                                           class="fee-control"
                                            min="0"
                                            max="65535">
                                 </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">الوصف</label>
+                                <div class="mb-4">
+                                    <label class="fee-label">الوصف</label>
                                     <textarea name="description"
-                                              rows="2"
-                                              class="form-control">{{ $item->description }}</textarea>
+                                              rows="3"
+                                              class="fee-control">{{ $item->description }}</textarea>
                                 </div>
 
-                                <div class="form-check mb-2">
-                                    <input type="checkbox"
-                                           name="is_required"
-                                           value="1"
-                                           class="form-check-input"
-                                           id="required{{ $item->id }}"
-                                           @checked($item->is_required)>
-                                    <label class="form-check-label"
-                                           for="required{{ $item->id }}">
+                                <div class="mb-3">
+                                    <label class="inline-flex items-center gap-3 text-sm font-semibold">
+                                        <input type="checkbox"
+                                               name="is_required"
+                                               value="1"
+                                               class="size-4 accent-teal-700"
+                                               id="required{{ $item->id }}"
+                                               @checked($item->is_required)>
                                         بند إلزامي
                                     </label>
                                 </div>
 
-                                <div class="form-check">
-                                    <input type="checkbox"
-                                           name="is_active"
-                                           value="1"
-                                           class="form-check-input"
-                                           id="active{{ $item->id }}"
-                                           @checked($item->is_active)>
-                                    <label class="form-check-label"
-                                           for="active{{ $item->id }}">
+                                <div>
+                                    <label class="inline-flex items-center gap-3 text-sm font-semibold">
+                                        <input type="checkbox"
+                                               name="is_active"
+                                               value="1"
+                                               class="size-4 accent-teal-700"
+                                               id="active{{ $item->id }}"
+                                               @checked($item->is_active)>
                                         بند نشط
                                     </label>
                                 </div>
@@ -840,12 +1069,13 @@
 
                             <div class="modal-footer">
                                 <button type="button"
-                                        class="btn btn-light border"
+                                        class="fee-button fee-button-secondary"
                                         data-bs-dismiss="modal">
                                     إلغاء
                                 </button>
 
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="fee-button fee-button-primary">
+                                    <i class="bi bi-check-lg"></i>
                                     حفظ التعديلات
                                 </button>
                             </div>
@@ -857,17 +1087,29 @@
         @endforeach
     @endif
 
-    {{-- إجراءات الاعتماد والإصدار --}}
-    <section class="fee-section">
-        <div class="fee-section-header">
-            <h5 class="fee-section-title">إجراءات اللائحة</h5>
+    {{-- Approval and version actions --}}
+    <section class="fee-card mb-5">
+        <div class="fee-card-header">
+            <div class="flex items-center gap-3">
+                <div class="fee-heading-icon">
+                    <i class="bi bi-gear"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-[var(--text)]">
+                        إجراءات اللائحة
+                    </h2>
+                    <p class="mt-1 text-xs text-[var(--text-muted)]">
+                        إجراءات الاعتماد وإدارة إصدارات اللائحة.
+                    </p>
+                </div>
+            </div>
         </div>
 
-        <div class="fee-section-body">
+        <div class="fee-card-body">
             @if($isDraft)
 
-                <div class="fee-action-warning">
-                    <i class="bi bi-exclamation-triangle me-1"></i>
+                <div class="fee-warning mb-4">
+                    <i class="bi bi-exclamation-triangle ms-1"></i>
                     راجع جميع بنود الرسوم قبل الاعتماد. بعد الاعتماد لن يمكن تعديل هذا الإصدار،
                     وسيتم الاحتفاظ به كسجل رسمي.
                 </div>
@@ -878,24 +1120,24 @@
                     @csrf
 
                     <button type="submit"
-                            class="btn btn-success"
+                            class="fee-button fee-button-primary"
                             @disabled($feeSchedule->items->where('is_active', true)->isEmpty())>
-                        <i class="bi bi-patch-check me-1"></i>
+                        <i class="bi bi-patch-check"></i>
                         اعتماد لائحة الرسوم
                     </button>
                 </form>
 
                 @if($feeSchedule->items->where('is_active', true)->isEmpty())
-                    <small class="text-danger d-block mt-2">
+                    <p class="mt-3 text-xs font-semibold text-red-600">
                         يجب إضافة بند نشط واحد على الأقل قبل اعتماد اللائحة.
-                    </small>
+                    </p>
                 @endif
 
             @else
 
-                <p class="text-muted mb-3">
+                <p class="mb-4 text-xs leading-7 text-[var(--text-muted)]">
                     يمكنك إنشاء إصدار جديد من هذه اللائحة عند الحاجة إلى تعديل الرسوم.
-                    سيحتفظ النظام بالإصدار الحالي وسجلّه.
+                    سيحتفظ النظام بالإصدار الحالي وسجله.
                 </p>
 
                 <form method="POST"
@@ -903,8 +1145,8 @@
                       onsubmit="return confirm('سيتم إنشاء مسودة إصدار جديد ونسخ بنود هذه اللائحة إليه. هل تريد المتابعة؟');">
                     @csrf
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-files me-1"></i>
+                    <button type="submit" class="fee-button fee-button-primary">
+                        <i class="bi bi-files"></i>
                         إنشاء إصدار جديد
                     </button>
                 </form>

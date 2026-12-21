@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Registrar\AdmissionApplicationEmailController;
 use App\Http\Controllers\Registrar\EmployeeAdmissionApplicationController;
 use App\Http\Controllers\AdmissionApplicationController;
+use App\Http\Controllers\Student\StudentCertificateRequestController;
 use App\Http\Controllers\Student\StudentIdCardReplacementRequestController;
 use App\Http\Controllers\Registrar\StudentIdCardReplacementReviewController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -209,6 +210,18 @@ Route::middleware(['auth', 'active'])->group(function () {
 
             Route::get('finance', [StudentPortalController::class, 'finance'])
                 ->name('finance.index');
+                // Certificate Requests
+Route::get('certificates', [
+    StudentCertificateRequestController::class, 'index',
+])->name('certificates.index');
+
+Route::get('certificates/create', [
+    StudentCertificateRequestController::class, 'create',
+])->name('certificates.create');
+
+Route::post('certificates', [
+    StudentCertificateRequestController::class, 'store',
+])->name('certificates.store');
 
             // University ID Card
             Route::get('id-card', [StudentIdCardController::class, 'index'])
@@ -269,9 +282,19 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::prefix('settings')
                 ->name('settings.')
                 ->group(function () {
-                    Route::get('/', [SettingController::class, 'index'])->name('index');
-                    Route::get('{key}/edit', [SettingController::class, 'edit'])->name('edit');
-                    Route::put('{key}', [SettingController::class, 'update'])->name('update');
+
+                    Route::get('/', [SettingController::class, 'index'])
+                        ->name('index');
+
+                    // حفظ قسم إعدادات كامل بصورة مستقلة.
+                    Route::put('group/{group}', [SettingController::class, 'updateGroup'])
+                        ->name('group.update');
+
+                    Route::get('{key}/edit', [SettingController::class, 'edit'])
+                        ->name('edit');
+
+                    Route::put('{key}', [SettingController::class, 'update'])
+                        ->name('update');
                 });
 
             // Semester Management

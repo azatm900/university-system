@@ -15,7 +15,10 @@ class ProgramController extends Controller
 {
     public function index(): View
     {
-        $programs = Program::withCount(['courses', 'students'])->latest()->paginate(15);
+        $programs = Program::withCount(['courses', 'students'])
+            ->latest()
+            ->paginate(15);
+
         return view('registrar.programs.index', compact('programs'));
     }
 
@@ -27,27 +30,36 @@ class ProgramController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'code'           => ['required', 'string', 'max:20', 'unique:programs,code'],
-            'name'           => ['required', 'string', 'max:200'],
-            'name_en'        => ['nullable', 'string', 'max:200'],
-            'degree_level'   => ['required', 'in:diploma,bachelor,master,phd'],
-            'duration_years' => ['required', 'integer', 'min:1', 'max:10'],
-            'description'    => ['nullable', 'string'],
-            'is_active'      => ['nullable', 'boolean'],
+            'code' => 'required|string|max:20|unique:programs,code',
+            'name' => 'required|string|max:200',
+            'name_en' => 'nullable|string|max:200',
+            'degree_level' => 'required|in:diploma,bachelor,master,phd',
+            'duration_years' => 'required|integer|min:1|max:10',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
         ]);
-        $validated['is_active'] = $validated['is_active'] ?? true;
+
+        $validated['is_active'] = $request->boolean('is_active', true);
 
         $program = Program::create($validated);
 
-        app(AuditService::class)->log(
-            'created',
+        AuditService::log(
+            'program.created',
             $program,
-            [],
-            $program->only(['code','name','degree_level','duration_years','is_active'])
+            null,
+            $program->toArray()
         );
 
-        return redirect()->route('registrar.programs.index')
-            ->with('success', 'تم إنشاء البرنامج بنجاح');
+        return redirect()
+            ->route('registrar.programs.index')
+            ->with('success', __('messages.created_successfully'));
+    }
+
+    public function show(Program $program): View
+    {
+        $program->loadCount(['courses', 'students']);
+
+        return view('registrar.programs.show', compact('program'));
     }
 
     public function edit(Program $program): View
@@ -58,72 +70,93 @@ class ProgramController extends Controller
     public function update(Request $request, Program $program): RedirectResponse
     {
         $validated = $request->validate([
-            'code'           => ['required', 'string', 'max:20', 'unique:programs,code,' . $program->id],
-            'name'           => ['required', 'string', 'max:200'],
-            'name_en'        => ['nullable', 'string', 'max:200'],
-            'degree_level'   => ['required', 'in:diploma,bachelor,master,phd'],
-            'duration_years' => ['required', 'integer', 'min:1', 'max:10'],
-            'description'    => ['nullable', 'string'],
-            'is_active'      => ['nullable', 'boolean'],
+            'code' => 'required|string|max:20|unique:programs,code,' . $program->id,
+            'name' => 'required|string|max:200',
+            'name_en' => 'nullable|string|max:200',
+            'degree_level' => 'required|in:diploma,bachelor,master,phd',
+            'duration_years' => 'required|integer|min:1|max:10',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
         ]);
 
-        $fields = ['code','name','degree_level','duration_years','is_active'];
-        $old = $program->only($fields);
+        $validated['is_active'] = $request->boolean('is_active');
+
+        $oldValues = $program->toArray();
+
         $program->update($validated);
-        $new = $program->only($fields);
 
-        app(AuditService::class)->log('updated', $program, $old, $new);
+        AuditService::log(
+            'program.updated',
+            $program,
+            $oldValues,
+            $program->fresh()->toArray()
+        );
 
-        return redirect()->route('registrar.programs.index')
-            ->with('success', 'تم تحديث البرنامج بنجاح');
+        return redirect()
+            ->route('registrar.programs.show', $program)
+            ->with('success', __('messages.updated_successfully'));
     }
 
     public function destroy(Program $program): RedirectResponse
     {
-        // pre-check: only active (non-soft-deleted) students block soft-delete
-        $studentsCount = Student::where('program_id', $program->id)->count();
-        if ($studentsCount > 0) {
-            return redirect()->route('registrar.programs.index')
-                ->with('error', 'لا يمكن حذف البرنامج لوجود ' . $studentsCount . ' طالب نشط.');
+        if ($program->students()->exists()) {
+            return back()->with(
+                'error',
+                __('programs.cannot_delete_has_students')
+            );
         }
 
-        $old = $program->only(['code','name']);
+        $oldValues = $program->toArray();
+
         $program->delete();
 
-        app(AuditService::class)->log('deleted', $program, $old, []);
-
-        return redirect()->route('registrar.programs.index')
-            ->with('success', 'تم حذف البرنامج (Soft Delete)');
-    }
-
-    public function forceDestroy(Request $request, int $id): RedirectResponse
-    {
-        if ($request->input('confirm') !== 'force') {
-            return redirect()->route('registrar.programs.index')
-                ->with('error', 'يجب تأكيد الحذف النهائي بـ ?confirm=force');
-        }
-
-        $program = Program::withTrashed()->findOrFail($id);
-
-        // FK RESTRICT: any student (active or soft-deleted) blocks force delete
-        $studentsCount = Student::withTrashed()->where('program_id', $program->id)->count();
-        if ($studentsCount > 0) {
-            return redirect()->route('registrar.programs.index')
-                ->with('error', 'لا يمكن الحذف النهائي لوجود ' . $studentsCount . ' طالب (حتى المحذوفين).');
-        }
-
-        $coursesCount = Course::withTrashed()->where('program_id', $program->id)->count();
-        $old = $program->only(['code','name']);
-        $program->forceDelete();
-
-        app(AuditService::class)->log(
-            'force_deleted',
+        AuditService::log(
+            'program.deleted',
             $program,
-            $old,
-            ['cascaded_courses' => $coursesCount]
+            $oldValues,
+            null
         );
 
-        return redirect()->route('registrar.programs.index')
-            ->with('success', 'تم الحذف النهائي للبرنامج (' . $coursesCount . ' مقرر حُذف تلقائياً)');
+        return redirect()
+            ->route('registrar.programs.index')
+            ->with('success', __('messages.deleted_successfully'));
+    }
+
+    public function forceDestroy(Request $request, int $program): RedirectResponse
+    {
+        if ($request->input('confirm') !== 'force') {
+            return back()->with('error', __('messages.confirmation_required'));
+        }
+
+        $program = Program::withTrashed()->findOrFail($program);
+
+        if ($program->students()->withTrashed()->exists()) {
+            return back()->with(
+                'error',
+                __('programs.cannot_force_delete_has_students')
+            );
+        }
+
+        $oldValues = $program->toArray();
+
+        $trashedCoursesCount = Course::withTrashed()
+            ->where('program_id', $program->id)
+            ->count();
+
+        $program->forceDelete();
+
+        AuditService::log(
+            'program.force_deleted',
+            $program,
+            $oldValues,
+            [
+                'force_deleted' => true,
+                'trashed_courses_count' => $trashedCoursesCount,
+            ]
+        );
+
+        return redirect()
+            ->route('registrar.programs.index')
+            ->with('success', __('messages.permanently_deleted_successfully'));
     }
 }

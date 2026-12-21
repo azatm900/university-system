@@ -88,16 +88,6 @@ return [
         'employee_description' => 'Search for student records, view their details, and update information permitted under registrar employee permissions.',
     ],
 
-    'show' => [
-        'details'       => 'Details',
-        'registrations' => 'Registrations',
-        'invoices'      => 'Invoices',
-        'results'       => 'Results',
-        'personal'      => 'Personal Information',
-        'academic'      => 'Academic Information',
-        'contact'       => 'Contact Information',
-        'deleted_badge' => 'Deleted (restorable)',
-    ],
 
     'create' => [
         'title'                 => 'Register New Student',
@@ -139,6 +129,9 @@ return [
     ],
 
     'show' => [
+        'details' => 'Details',
+        'contact' => 'Contact Information',
+        'deleted_badge' => 'Deleted (restorable)',
         'page_title' => 'Student Profile',
         'page_description' => 'View the student’s personal, academic, and financial information.',
 

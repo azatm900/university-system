@@ -9,9 +9,12 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\User;
 use App\Models\Program;
+use App\Models\Batch;
+use App\Models\StudentIdCardReplacementRequest;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
@@ -20,22 +23,61 @@ class DashboardController extends Controller
         $user = $request->user();
         $role = $user?->role?->value ?? 'guest';
 
+        /*
+         * General dashboard statistics.
+         */
         $stats = [
-            'students_count'      => $this->safeCount(Student::class),
-            'active_students'     => $this->safeWhereCount(Student::class, 'status', 'active'),
-            'courses_count'       => $this->safeCount(Course::class),
-            'programs_count'      => $this->safeCount(Program::class),
-            'users_count'         => $this->safeCount(User::class),
+            'students_count' => $this->safeCount(Student::class),
+            'active_students' => $this->safeWhereCount(
+                Student::class,
+                'status',
+                'active'
+            ),
+            'courses_count' => $this->safeCount(Course::class),
+            'programs_count' => $this->safeCount(Program::class),
+            'users_count' => $this->safeCount(User::class),
             'registrations_count' => $this->safeCount(Registration::class),
-            'unpaid_invoices'     => $this->safeWhereCount(Invoice::class, 'status', 'unpaid'),
-            'paid_invoices'       => $this->safeWhereCount(Invoice::class, 'status', 'paid'),
-            'payments_count'      => $this->safeCount(Payment::class),
-            'payments_total'      => $this->safeSum(Payment::class, 'amount'),
-            'invoices_total'      => $this->safeSum(Invoice::class, 'total'),
-            'paid_amount_total'   => $this->safeSum(Invoice::class, 'paid_amount'),
+
+            'active_batches' => $this->safeWhereCount(
+                Batch::class,
+                'is_active',
+                true
+            ),
+
+            'pending_card_replacements' => $this->safeWhereCount(
+                StudentIdCardReplacementRequest::class,
+                'status',
+                'pending'
+            ),
+
+            'unpaid_invoices' => $this->safeWhereCount(
+                Invoice::class,
+                'status',
+                'unpaid'
+            ),
+            'paid_invoices' => $this->safeWhereCount(
+                Invoice::class,
+                'status',
+                'paid'
+            ),
+            'payments_count' => $this->safeCount(Payment::class),
+            'payments_total' => $this->safeSum(Payment::class, 'amount'),
+            'invoices_total' => $this->safeSum(Invoice::class, 'total'),
+            'paid_amount_total' => $this->safeSum(
+                Invoice::class,
+                'paid_amount'
+            ),
         ];
 
-        $recentStudents = in_array($role, ['admin', 'registrar'], true)
+        /*
+         * Recent students.
+         * Available to admin, registrar and registrar manager.
+         */
+        $recentStudents = in_array(
+            $role,
+            ['admin', 'registrar', 'registrar_manager'],
+            true
+        )
             ? $this->safeRecentWith(Student::class, ['user'], 5)
             : collect();
 
@@ -76,12 +118,12 @@ class DashboardController extends Controller
                 $paySeries = [];
 
                 for ($i = 5; $i >= 0; $i--) {
-                    $m = now()->subMonths($i)->format('Y-m');
+                    $month = now()->subMonths($i)->format('Y-m');
                     $label = now()->subMonths($i)->translatedFormat('M');
 
                     $months[] = $label;
-                    $regSeries[] = (int) ($registrations[$m] ?? 0);
-                    $paySeries[] = (float) ($payments[$m] ?? 0);
+                    $regSeries[] = (int) ($registrations[$month] ?? 0);
+                    $paySeries[] = (float) ($payments[$month] ?? 0);
                 }
 
                 $chartData = [
@@ -91,7 +133,7 @@ class DashboardController extends Controller
                 ];
 
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error(
+                Log::error(
                     'Dashboard chart data error: ' . $e->getMessage()
                 );
 
@@ -117,7 +159,9 @@ class DashboardController extends Controller
                     'invoices.semester',
                 ]);
 
-                // Registration records are grouped by semester.
+                /*
+                 * Registration records grouped by semester.
+                 */
                 $registrationGroups = $student->registrations
                     ->sortBy('registered_at')
                     ->groupBy(fn ($registration) =>
@@ -160,19 +204,26 @@ class DashboardController extends Controller
                     })
                     ->values();
 
-                // Ignore cancelled invoices and group the remaining invoices by semester.
-                $validInvoices = $student->invoices->filter(function ($invoice) {
-                    $status = $invoice->status;
+                /*
+                 * Ignore cancelled invoices and group the remaining
+                 * invoices by semester.
+                 */
+                $validInvoices = $student->invoices->filter(
+                    function ($invoice) {
+                        $status = $invoice->status;
 
-                    $status = $status instanceof \BackedEnum
-                        ? $status->value
-                        : (string) $status;
+                        $status = $status instanceof \BackedEnum
+                            ? $status->value
+                            : (string) $status;
 
-                    return $status !== 'cancelled';
-                });
+                        return $status !== 'cancelled';
+                    }
+                );
 
                 $financeGroups = $validInvoices
-                    ->filter(fn ($invoice) => $invoice->semester_id !== null)
+                    ->filter(fn ($invoice) =>
+                        $invoice->semester_id !== null
+                    )
                     ->groupBy('semester_id')
                     ->map(function ($group) {
                         $first = $group->first();
@@ -189,9 +240,13 @@ class DashboardController extends Controller
                     })
                     ->values();
 
-                // Invoices not linked to a semester are shown separately.
+                /*
+                 * Invoices not linked to a semester.
+                 */
                 $unlinkedInvoices = $validInvoices
-                    ->filter(fn ($invoice) => $invoice->semester_id === null);
+                    ->filter(fn ($invoice) =>
+                        $invoice->semester_id === null
+                    );
 
                 $unlinkedFinance = [
                     'total' => (float) $unlinkedInvoices->sum('total'),
@@ -203,7 +258,9 @@ class DashboardController extends Controller
                     ),
                 ];
 
-                // Only published results are included in the student transcript.
+                /*
+                 * Only published results are included.
+                 */
                 $publishedResults = $student->registrations
                     ->filter(fn ($registration) =>
                         $registration->result
@@ -216,14 +273,21 @@ class DashboardController extends Controller
                         'semester_id' => $registration->semester_id,
                     ]);
 
-                // Calculate weighted GPA using course credit hours.
+                /*
+                 * Calculate weighted GPA using course credit hours.
+                 */
                 $calculateGpa = function ($items) {
                     $weightedPoints = 0;
                     $totalHours = 0;
 
                     foreach ($items as $item) {
-                        $hours = (float) ($item['course']?->credit_hours ?? 0);
-                        $points = (float) ($item['result']->grade_points ?? 0);
+                        $hours = (float) (
+                            $item['course']?->credit_hours ?? 0
+                        );
+
+                        $points = (float) (
+                            $item['result']->grade_points ?? 0
+                        );
 
                         if ($hours <= 0) {
                             continue;
@@ -238,6 +302,9 @@ class DashboardController extends Controller
                         : null;
                 };
 
+                /*
+                 * Results grouped by semester.
+                 */
                 $resultGroups = $publishedResults
                     ->groupBy(fn ($item) =>
                         $item['semester_id']
@@ -250,7 +317,8 @@ class DashboardController extends Controller
                         return [
                             'semester' => $first['semester'],
                             'results' => $group->sortBy(
-                                fn ($item) => $item['course']?->code ?? ''
+                                fn ($item) =>
+                                    $item['course']?->code ?? ''
                             )->values(),
                             'gpa' => $calculateGpa($group),
                         ];
@@ -267,10 +335,22 @@ class DashboardController extends Controller
                     'has_unlinked_invoices' => $unlinkedInvoices->isNotEmpty(),
                     'result_groups' => $resultGroups,
                     'cumulative_gpa' => $calculateGpa($publishedResults),
-                    'currency' => $settings->get('finance.currency', 'SDG'),
-                    'currency_symbol' => $settings->get('finance.currency_symbol', ''),
-                    'gpa_max' => (float) $settings->get('gpa.max', 4.0),
-                    'gpa_scale' => $settings->get('gpa.scale', 'both'),
+                    'currency' => $settings->get(
+                        'finance.currency',
+                        'SDG'
+                    ),
+                    'currency_symbol' => $settings->get(
+                        'finance.currency_symbol',
+                        ''
+                    ),
+                    'gpa_max' => (float) $settings->get(
+                        'gpa.max',
+                        4.0
+                    ),
+                    'gpa_scale' => $settings->get(
+                        'gpa.scale',
+                        'both'
+                    ),
                 ];
             }
         }
@@ -284,6 +364,9 @@ class DashboardController extends Controller
         ));
     }
 
+    /*
+     * Safely count all records.
+     */
     private function safeCount(string $model): int
     {
         if (!class_exists($model)) {
@@ -297,8 +380,14 @@ class DashboardController extends Controller
         }
     }
 
-    private function safeWhereCount(string $model, string $col, $val): int
-    {
+    /*
+     * Safely count records matching a condition.
+     */
+    private function safeWhereCount(
+        string $model,
+        string $col,
+        $val
+    ): int {
         if (!class_exists($model)) {
             return 0;
         }
@@ -310,6 +399,9 @@ class DashboardController extends Controller
         }
     }
 
+    /*
+     * Safely calculate the sum of a column.
+     */
     private function safeSum(string $model, string $col): float
     {
         if (!class_exists($model)) {
@@ -323,14 +415,23 @@ class DashboardController extends Controller
         }
     }
 
-    private function safeRecentWith(string $model, array $with, int $limit)
-    {
+    /*
+     * Safely retrieve recent records with relationships.
+     */
+    private function safeRecentWith(
+        string $model,
+        array $with,
+        int $limit
+    ) {
         if (!class_exists($model)) {
             return collect();
         }
 
         try {
-            return $model::with($with)->latest()->take($limit)->get();
+            return $model::with($with)
+                ->latest()
+                ->take($limit)
+                ->get();
         } catch (\Throwable $e) {
             return collect();
         }

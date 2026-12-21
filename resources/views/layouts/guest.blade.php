@@ -1,7 +1,25 @@
 @php
-    $locale = session('locale', 'ar');
+    $settings = app(\App\Services\SettingsService::class);
+
+    // اللغة والاتجاه من middleware SetLocale
+    $locale = app()->getLocale();
     $dir = $locale === 'ar' ? 'rtl' : 'ltr';
-    app()->setLocale($locale);
+
+    // هوية الجامعة
+    $universityName = $locale === 'en'
+        ? $settings->get('app.name_en', 'University of Health Sciences')
+        : $settings->get('app.name', 'جامعة العلوم الصحية');
+
+    $universityNameEn = $settings->get(
+        'app.name_en',
+        'University of Health Sciences'
+    );
+
+    $logo = $settings->get('app.logo');
+
+    $logoUrl = $logo
+        ? asset('storage/' . $logo)
+        : asset('images/logo.png');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $dir }}">
@@ -10,9 +28,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'استعادة كلمة المرور') — جامعة العلوم الصحية</title>
+    <title>@yield('title', 'استعادة كلمة المرور') — {{ $universityName }}</title>
 
-    <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
+    <link rel="icon" href="{{ $logoUrl }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,19 +41,21 @@
         <div class="text-center mb-6">
             <div class="inline-flex items-center justify-center bg-white rounded-full shadow-md p-3 mb-3">
                 <img
-                    src="{{ asset('images/logo.png') }}"
-                    alt="شعار جامعة العلوم الصحية"
+                    src="{{ $logoUrl }}"
+                    alt="{{ $universityName }}"
                     class="w-20 h-20 object-contain"
                 >
             </div>
 
             <h1 class="text-xl font-bold text-emerald-900">
-                جامعة العلوم الصحية
+                {{ $universityName }}
             </h1>
 
-            <p class="text-sm text-slate-500 mt-1">
-                University of Health Sciences
-            </p>
+            @if ($locale === 'ar')
+                <p class="text-sm text-slate-500 mt-1" dir="ltr">
+                    {{ $universityNameEn }}
+                </p>
+            @endif
         </div>
 
         @include('partials.flash')
@@ -43,7 +63,9 @@
         @yield('content')
 
         <footer class="text-center text-xs text-slate-400 mt-6">
-            © {{ date('Y') }} جامعة العلوم الصحية — v1.0
+            © {{ date('Y') }} {{ $universityName }}
+            <span class="mx-1">—</span>
+            Powered by SHARK TECHNOLOGY
         </footer>
     </main>
 

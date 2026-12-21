@@ -5,137 +5,350 @@
 @section('page-subtitle', 'أكمل الخطوات الثلاث لتسجيل الطالب في النظام')
 
 @section('content')
-<div class="student-create-page max-w-5xl mx-auto">
+<div class="student-create-page">
 
     <style>
         .student-create-page {
+            --sc-primary: #0d9488;
+            --sc-primary-dark: #115e59;
+            --sc-primary-deep: #134e4a;
+            --sc-soft: color-mix(in srgb, var(--sc-primary) 9%, var(--surface));
             color: var(--text);
+            max-width: 1050px;
+            margin-inline: auto;
         }
 
-        .student-create-page .bg-white {
-            background-color: var(--surface) !important;
+        .student-create-page .sc-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
         }
 
-        .student-create-page .bg-slate-50,
-        .student-create-page .bg-slate-100 {
-            background-color: var(--surface-2) !important;
-        }
-
-        .student-create-page .bg-slate-200 {
-            background-color: var(--border) !important;
-        }
-
-        .student-create-page .text-slate-800,
-        .student-create-page .text-slate-700 {
-            color: var(--text) !important;
-        }
-
-        .student-create-page .text-slate-500,
-        .student-create-page .text-slate-400 {
-            color: var(--text-muted) !important;
-        }
-
-        .student-create-page .border-slate-200,
-        .student-create-page .border-slate-300 {
-            border-color: var(--border) !important;
-        }
-
-        .student-create-page input,
-        .student-create-page select,
-        .student-create-page textarea {
-            color: var(--text);
-            background-color: var(--surface);
-            border-color: var(--border);
-        }
-
-        .student-create-page input::placeholder,
-        .student-create-page textarea::placeholder {
+        .student-create-page .sc-muted {
             color: var(--text-muted);
-            opacity: .8;
         }
 
-        .student-create-page select option {
+        .student-create-page .sc-heading {
             color: var(--text);
-            background-color: var(--surface);
+            font-weight: 700;
+            letter-spacing: -.02em;
         }
 
-        .student-create-page input:focus,
-        .student-create-page select:focus,
-        .student-create-page textarea:focus {
+        .student-create-page .sc-field label {
+            display: block;
+            color: var(--text);
+            font-size: .875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .student-create-page .sc-field input,
+        .student-create-page .sc-field select,
+        .student-create-page .sc-field textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 13px;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: .875rem;
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .student-create-page .sc-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .student-create-page .sc-field input::placeholder,
+        .student-create-page .sc-field textarea::placeholder {
+            color: var(--text-muted);
+            opacity: .75;
+        }
+
+        .student-create-page .sc-field input:focus,
+        .student-create-page .sc-field select:focus,
+        .student-create-page .sc-field textarea:focus {
             outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 2px rgb(99 102 241 / 15%);
+            border-color: var(--sc-primary);
+            box-shadow: 0 0 0 3px rgb(13 148 136 / 13%);
         }
 
-        .student-create-page .bg-amber-50 {
-            background-color: color-mix(in srgb, #f59e0b 10%, var(--surface)) !important;
+        .student-create-page .sc-field select option {
+            color: var(--text);
+            background: var(--surface);
         }
 
-        .student-create-page .border-amber-200 {
-            border-color: color-mix(in srgb, #f59e0b 35%, var(--border)) !important;
+        .student-create-page .sc-field .sc-error {
+            display: block;
+            color: #e11d48;
+            font-size: .75rem;
+            margin-top: 6px;
         }
 
-        .student-create-page .text-amber-800,
-        .student-create-page .text-amber-700 {
-            color: var(--text) !important;
+        .student-create-page .sc-required {
+            color: #e11d48;
         }
 
-        .student-create-page button:disabled {
+        .student-create-page .sc-stepper {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .student-create-page .sc-step {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .student-create-page .sc-step:last-child {
+            flex: 0 0 auto;
+        }
+
+        .student-create-page .sc-step-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 75px;
+            text-align: center;
+        }
+
+        .student-create-page .sc-step-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: .875rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            transition: .2s ease;
+        }
+
+        .student-create-page .sc-step-circle.is-active {
+            color: #fff;
+            background: var(--sc-primary);
+            border-color: var(--sc-primary);
+            box-shadow: 0 0 0 4px rgb(13 148 136 / 12%);
+        }
+
+        .student-create-page .sc-step-circle.is-complete {
+            color: #fff;
+            background: var(--sc-primary-dark);
+            border-color: var(--sc-primary-dark);
+        }
+
+        .student-create-page .sc-step-label {
+            margin-top: 9px;
+            color: var(--text-muted);
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .student-create-page .sc-step-label.is-active {
+            color: var(--sc-primary);
+        }
+
+        .student-create-page .sc-step-label.is-complete {
+            color: var(--sc-primary-dark);
+        }
+
+        .student-create-page .sc-step-line {
+            flex: 1;
+            height: 2px;
+            margin: 0 10px 24px;
+            background: var(--border);
+            transition: background .2s ease;
+        }
+
+        .student-create-page .sc-step-line.is-complete {
+            background: var(--sc-primary);
+        }
+
+        .student-create-page .sc-section-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            color: var(--sc-primary-dark);
+            background: var(--sc-soft);
+        }
+
+        .student-create-page .sc-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: .875rem;
+            font-weight: 600;
+            transition: background .18s ease, border-color .18s ease, transform .18s ease;
+        }
+
+        .student-create-page .sc-button:active {
+            transform: translateY(1px);
+        }
+
+        .student-create-page .sc-button-primary {
+            color: #fff;
+            background: var(--sc-primary);
+            border: 1px solid var(--sc-primary);
+        }
+
+        .student-create-page .sc-button-primary:hover {
+            background: var(--sc-primary-dark);
+            border-color: var(--sc-primary-dark);
+        }
+
+        .student-create-page .sc-button-secondary {
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+        }
+
+        .student-create-page .sc-button-secondary:hover {
+            border-color: var(--sc-primary);
+            background: var(--sc-soft);
+        }
+
+        .student-create-page .sc-button:disabled {
             opacity: .55;
             cursor: not-allowed;
         }
+
+        .student-create-page .sc-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid color-mix(in srgb, #d97706 35%, var(--border));
+            border-radius: 12px;
+            background: color-mix(in srgb, #f59e0b 9%, var(--surface));
+        }
+
+        .student-create-page .sc-notice-icon {
+            flex-shrink: 0;
+            color: #d97706;
+        }
+
+        .student-create-page .sc-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 24px;
+            border-top: 1px solid var(--border);
+            background: var(--surface-2);
+        }
+
+        .student-create-page .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 640px) {
+            .student-create-page .sc-step-content {
+                min-width: 58px;
+            }
+
+            .student-create-page .sc-step-circle {
+                width: 36px;
+                height: 36px;
+                font-size: .8rem;
+            }
+
+            .student-create-page .sc-step-label {
+                font-size: .65rem;
+                white-space: normal;
+                line-height: 1.5;
+            }
+
+            .student-create-page .sc-step-line {
+                margin-inline: 5px;
+                margin-bottom: 23px;
+            }
+
+            .student-create-page .sc-footer {
+                padding: 14px;
+            }
+
+            .student-create-page .sc-button {
+                padding-inline: 13px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .student-create-page *,
+            .student-create-page *::before,
+            .student-create-page *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
     </style>
 
-    {{-- Header --}}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    {{-- Page header --}}
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <x-icon name="user-plus" class="w-6 h-6 text-indigo-600" />
+            <h1 class="sc-heading text-2xl flex items-center gap-3">
+                <span class="sc-section-icon">
+                    <x-icon name="user-plus" class="w-5 h-5" />
+                </span>
                 تسجيل طالب جديد
             </h1>
-            <p class="text-sm text-slate-500 mt-1">
-                أكمل البيانات عبر الخطوات الثلاث ثم اضغط حفظ
+            <p class="sc-muted text-sm mt-2">
+                أدخل بيانات الطالب عبر الخطوات الثلاث لإتمام التسجيل.
             </p>
         </div>
 
         <a href="{{ route('registrar.students.index') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+           class="sc-button sc-button-secondary">
             <x-icon name="arrow-right" class="w-4 h-4" />
-            رجوع للقائمة
+            العودة إلى قائمة الطلاب
         </a>
     </div>
 
     {{-- Stepper --}}
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-6">
-        <div class="flex items-center justify-between" id="wizard-stepper">
-            @php
-                $steps = [
-                    ['n' => 1, 'label' => 'البيانات الأساسية', 'icon' => 'user'],
-                    ['n' => 2, 'label' => 'جهات الاتصال', 'icon' => 'phone'],
-                    ['n' => 3, 'label' => 'العنوان والدرجات', 'icon' => 'map-pin'],
-                ];
-            @endphp
+    <div class="sc-panel p-5 md:p-6 mb-5">
+        @php
+            $steps = [
+                ['n' => 1, 'label' => 'البيانات الأساسية'],
+                ['n' => 2, 'label' => 'جهات الاتصال'],
+                ['n' => 3, 'label' => 'العنوان والدرجات'],
+            ];
+        @endphp
 
-            @foreach($steps as $i => $s)
-                <div class="flex items-center {{ $i < count($steps) - 1 ? 'flex-1' : '' }}">
-                    <div class="flex flex-col items-center">
-                        <div data-stepper-circle="{{ $s['n'] }}"
-                             class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm transition
-                                    {{ $s['n'] === 1 ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400' }}">
-                            {{ $s['n'] }}
+        <div class="sc-stepper" id="wizard-stepper">
+            @foreach($steps as $i => $step)
+                <div class="sc-step">
+                    <div class="sc-step-content">
+                        <div data-stepper-circle="{{ $step['n'] }}"
+                             class="sc-step-circle {{ $step['n'] === 1 ? 'is-active' : '' }}">
+                            {{ $step['n'] }}
                         </div>
-
-                        <span data-stepper-label="{{ $s['n'] }}"
-                              class="mt-2 text-xs font-medium {{ $s['n'] === 1 ? 'text-indigo-600' : 'text-slate-400' }}">
-                            {{ $s['label'] }}
+                        <span data-stepper-label="{{ $step['n'] }}"
+                              class="sc-step-label {{ $step['n'] === 1 ? 'is-active' : '' }}">
+                            {{ $step['label'] }}
                         </span>
                     </div>
-
-                    @if($i < count($steps) - 1)
-                        <div data-stepper-line="{{ $s['n'] }}"
-                             class="flex-1 h-0.5 mx-3 bg-slate-200 transition"></div>
-                    @endif
                 </div>
+
+                @if($i < count($steps) - 1)
+                    <div data-stepper-line="{{ $step['n'] }}"
+                         class="sc-step-line"></div>
+                @endif
             @endforeach
         </div>
     </div>
@@ -144,74 +357,56 @@
     <form id="student-wizard-form"
           method="POST"
           action="{{ route('registrar.students.store') }}"
-          class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          class="sc-panel overflow-hidden">
         @csrf
 
-        {{-- ===================== STEP 1 ===================== --}}
-        <div data-panel="1" class="p-6 md:p-8">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <x-icon name="user" class="w-5 h-5 text-indigo-600" />
-                    البيانات الأساسية
-                </h2>
-
-                <p class="text-sm text-slate-500 mt-1">
-                    الحقول المعلّمة بـ <span class="text-rose-600">*</span> إلزامية
-                </p>
+        {{-- STEP 1: Basic information --}}
+        <div data-panel="1" class="p-5 md:p-8">
+            <div class="flex items-start gap-3 mb-7">
+                <span class="sc-section-icon">
+                    <x-icon name="user" class="w-5 h-5" />
+                </span>
+                <div>
+                    <h2 class="sc-heading text-lg">البيانات الأساسية</h2>
+                    <p class="sc-muted text-sm mt-1">
+                        أدخل المعلومات الشخصية والأكاديمية للطالب.
+                        الحقول المعلّمة بـ <span class="sc-required">*</span> إلزامية.
+                    </p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
 
-                {{-- Full name --}}
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الاسم الكامل <span class="text-rose-600">*</span>
-                    </label>
-
+                <div class="sc-field md:col-span-2">
+                    <label>الاسم الكامل <span class="sc-required">*</span></label>
                     <input type="text"
                            name="full_name"
                            value="{{ old('full_name') }}"
                            required
-                           placeholder="مثال: محمد عبدالله الأحمد"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('full_name') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: محمد عبدالله أحمد">
                     @error('full_name')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Email --}}
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        البريد الإلكتروني <span class="text-rose-600">*</span>
-                    </label>
-
+                <div class="sc-field md:col-span-2">
+                    <label>البريد الإلكتروني <span class="sc-required">*</span></label>
                     <input type="email"
                            name="email"
                            value="{{ old('email') }}"
                            required
                            autocomplete="email"
                            dir="ltr"
-                           placeholder="name@example.com"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('email') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="name@example.com">
                     @error('email')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Program --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        البرنامج الأكاديمي <span class="text-rose-600">*</span>
-                    </label>
-
-                    <select name="program_id"
-                            id="program-select"
-                            required
-                            class="w-full px-4 py-2.5 rounded-xl border @error('program_id') border-rose-400 @else border-slate-300 @enderror text-sm">
+                <div class="sc-field">
+                    <label>البرنامج الأكاديمي <span class="sc-required">*</span></label>
+                    <select name="program_id" id="program-select" required>
                         <option value="">— اختر البرنامج —</option>
-
                         @foreach($programs as $program)
                             <option value="{{ $program->id }}"
                                 @selected(old('program_id') == $program->id)>
@@ -219,25 +414,18 @@
                             </option>
                         @endforeach
                     </select>
-
                     @error('program_id')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Batch --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الدفعة الدراسية <span class="text-rose-600">*</span>
-                    </label>
-
+                <div class="sc-field">
+                    <label>الدفعة الدراسية <span class="sc-required">*</span></label>
                     <select name="batch_id"
                             id="batch-select"
                             required
-                            disabled
-                            class="w-full px-4 py-2.5 rounded-xl border @error('batch_id') border-rose-400 @else border-slate-300 @enderror text-sm">
+                            disabled>
                         <option value="">— اختر البرنامج أولاً —</option>
-
                         @foreach($batches as $batch)
                             <option value="{{ $batch->id }}"
                                     data-program-id="{{ $batch->program_id }}"
@@ -249,301 +437,221 @@
                             </option>
                         @endforeach
                     </select>
-
-                    <p id="batch-help" class="text-xs text-slate-500 mt-2">
+                    <p id="batch-help" class="sc-muted text-xs mt-2">
                         اختر البرنامج الأكاديمي أولاً لعرض الدفعات التابعة له.
                     </p>
-
                     @error('batch_id')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Gender --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الجنس <span class="text-rose-600">*</span>
-                    </label>
-
-                    <select name="gender"
-                            required
-                            class="w-full px-4 py-2.5 rounded-xl border @error('gender') border-rose-400 @else border-slate-300 @enderror text-sm">
+                <div class="sc-field">
+                    <label>الجنس <span class="sc-required">*</span></label>
+                    <select name="gender" required>
                         <option value="">— اختر —</option>
                         <option value="male" @selected(old('gender') === 'male')>ذكر</option>
                         <option value="female" @selected(old('gender') === 'female')>أنثى</option>
                     </select>
-
                     @error('gender')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Date of birth --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        تاريخ الميلاد <span class="text-rose-600">*</span>
-                    </label>
-
+                <div class="sc-field">
+                    <label>تاريخ الميلاد <span class="sc-required">*</span></label>
                     <input type="date"
                            name="date_of_birth"
                            value="{{ old('date_of_birth') }}"
-                           required
-                           class="w-full px-4 py-2.5 rounded-xl border @error('date_of_birth') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           required>
                     @error('date_of_birth')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- National ID --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الرقم الوطني
-                    </label>
-
+                <div class="sc-field">
+                    <label>الرقم الوطني</label>
                     <input type="text"
                            name="national_id"
                            value="{{ old('national_id') }}"
-                           placeholder="اختياري"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('national_id') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="اختياري">
                     @error('national_id')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Phone --}}
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        رقم الهاتف <span class="text-rose-600">*</span>
-                    </label>
-
+                <div class="sc-field">
+                    <label>رقم الهاتف <span class="sc-required">*</span></label>
                     <input type="text"
                            name="phone"
                            value="{{ old('phone') }}"
                            required
-                           placeholder="مثال: 0912345678"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('phone') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: 0912345678">
                     @error('phone')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
             </div>
         </div>
 
-        {{-- ===================== STEP 2 ===================== --}}
-        <div data-panel="2" class="p-6 md:p-8 hidden">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <x-icon name="phone" class="w-5 h-5 text-indigo-600" />
-                    جهات الاتصال
-                </h2>
-
-                <p class="text-sm text-slate-500 mt-1">
-                    بيانات ولي الأمر والأم (اختيارية لكن موصى بها)
-                </p>
+        {{-- STEP 2: Contact information --}}
+        <div data-panel="2" class="p-5 md:p-8 hidden">
+            <div class="flex items-start gap-3 mb-7">
+                <span class="sc-section-icon">
+                    <x-icon name="phone" class="w-5 h-5" />
+                </span>
+                <div>
+                    <h2 class="sc-heading text-lg">جهات الاتصال</h2>
+                    <p class="sc-muted text-sm mt-1">
+                        بيانات ولي الأمر والأم. هذه الحقول اختيارية، لكن يُوصى بإكمالها.
+                    </p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
 
-                {{-- Next of kin name --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        اسم ولي الأمر / أقرب الأقارب
-                    </label>
-
+                <div class="sc-field">
+                    <label>اسم ولي الأمر / أقرب الأقارب</label>
                     <input type="text"
                            name="next_of_kin_name"
                            value="{{ old('next_of_kin_name') }}"
-                           placeholder="مثال: عبدالله الأحمد"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('next_of_kin_name') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: عبدالله أحمد">
                     @error('next_of_kin_name')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Next of kin phone --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        هاتف ولي الأمر
-                    </label>
-
+                <div class="sc-field">
+                    <label>هاتف ولي الأمر</label>
                     <input type="text"
                            name="next_of_kin_phone"
                            value="{{ old('next_of_kin_phone') }}"
-                           placeholder="مثال: 0923456789"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('next_of_kin_phone') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: 0923456789">
                     @error('next_of_kin_phone')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Mother name --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        اسم الأم
-                    </label>
-
+                <div class="sc-field">
+                    <label>اسم الأم</label>
                     <input type="text"
                            name="mother_name"
                            value="{{ old('mother_name') }}"
-                           placeholder="مثال: فاطمة علي"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('mother_name') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: فاطمة علي">
                     @error('mother_name')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Mother phone --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        هاتف الأم
-                    </label>
-
+                <div class="sc-field">
+                    <label>هاتف الأم</label>
                     <input type="text"
                            name="mother_phone"
                            value="{{ old('mother_phone') }}"
-                           placeholder="مثال: 0934567890"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('mother_phone') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: 0934567890">
                     @error('mother_phone')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
             </div>
         </div>
 
-        {{-- ===================== STEP 3 ===================== --}}
-        <div data-panel="3" class="p-6 md:p-8 hidden">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <x-icon name="map-pin" class="w-5 h-5 text-indigo-600" />
-                    العنوان والدرجات
-                </h2>
-
-                <p class="text-sm text-slate-500 mt-1">
-                    بيانات السكن والدرجة العلمية
-                </p>
+        {{-- STEP 3: Address and grades --}}
+        <div data-panel="3" class="p-5 md:p-8 hidden">
+            <div class="flex items-start gap-3 mb-7">
+                <span class="sc-section-icon">
+                    <x-icon name="map-pin" class="w-5 h-5" />
+                </span>
+                <div>
+                    <h2 class="sc-heading text-lg">العنوان والدرجات</h2>
+                    <p class="sc-muted text-sm mt-1">
+                        أدخل بيانات السكن ودرجة الشهادة الأكاديمية.
+                    </p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
 
-                {{-- State --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الولاية
-                    </label>
-
+                <div class="sc-field">
+                    <label>الولاية</label>
                     <input type="text"
                            name="state"
                            value="{{ old('state') }}"
-                           placeholder="مثال: الخرطوم"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('state') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: الخرطوم">
                     @error('state')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- District --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        المحلية / القسم
-                    </label>
-
+                <div class="sc-field">
+                    <label>المحلية / القسم</label>
                     <input type="text"
                            name="district"
                            value="{{ old('district') }}"
-                           placeholder="مثال: بحري"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('district') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: بحري">
                     @error('district')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Block --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        الحي / المربع
-                    </label>
-
+                <div class="sc-field">
+                    <label>الحي / المربع</label>
                     <input type="text"
                            name="block"
                            value="{{ old('block') }}"
-                           placeholder="مثال: مربع 12"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('block') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: مربع 12">
                     @error('block')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Certificate score --}}
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        درجة الشهادة
-                    </label>
-
+                <div class="sc-field">
+                    <label>درجة الشهادة</label>
                     <input type="number"
                            step="0.01"
                            min="0"
                            max="100"
                            name="certificate_score"
                            value="{{ old('certificate_score') }}"
-                           placeholder="مثال: 85.5"
-                           class="w-full px-4 py-2.5 rounded-xl border @error('certificate_score') border-rose-400 @else border-slate-300 @enderror text-sm">
-
+                           placeholder="مثال: 85.5">
                     @error('certificate_score')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
 
-                {{-- Address --}}
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">
-                        العنوان التفصيلي
-                    </label>
-
+                <div class="sc-field md:col-span-2">
+                    <label>العنوان التفصيلي</label>
                     <textarea name="address"
                               rows="3"
-                              placeholder="العنوان الكامل..."
-                              class="w-full px-4 py-2.5 rounded-xl border @error('address') border-rose-400 @else border-slate-300 @enderror text-sm">{{ old('address') }}</textarea>
-
+                              placeholder="العنوان الكامل...">{{ old('address') }}</textarea>
                     @error('address')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        <span class="sc-error">{{ $message }}</span>
                     @enderror
                 </div>
             </div>
 
-            {{-- Finance Status Notice --}}
-            <div class="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-                <x-icon name="alert-circle" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-
+            {{-- Finance status notice --}}
+            <div class="sc-notice mt-7">
+                <span class="sc-notice-icon">
+                    <x-icon name="alert-circle" class="w-5 h-5" />
+                </span>
                 <div>
-                    <p class="text-sm font-semibold text-amber-800">
+                    <p class="text-sm font-semibold" style="color:var(--text)">
                         الحالة المالية الافتراضية: قيد الانتظار
                     </p>
-
-                    <p class="text-xs text-amber-700 mt-1">
+                    <p class="sc-muted text-xs mt-1 leading-6">
                         سيتم إنشاء الطالب بحالة مالية
-                        <strong>pending</strong>.
+                        <strong dir="ltr">pending</strong>.
                         وتُستكمل الإجراءات المالية وفق الرسوم المعتمدة.
                     </p>
                 </div>
             </div>
         </div>
 
-        {{-- ===================== Footer Buttons ===================== --}}
-        <div class="px-6 md:px-8 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-
+        {{-- Footer navigation --}}
+        <div class="sc-footer">
             <button type="button"
                     id="btn-prev"
-                    class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
+                    class="sc-button sc-button-secondary hidden">
                 <x-icon name="arrow-right" class="w-4 h-4" />
                 السابق
             </button>
@@ -552,14 +660,14 @@
 
             <button type="button"
                     id="btn-next"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                    class="sc-button sc-button-primary">
                 التالي
                 <x-icon name="arrow-left" class="w-4 h-4" />
             </button>
 
             <button type="submit"
                     id="btn-save"
-                    class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                    class="sc-button sc-button-primary hidden">
                 <x-icon name="check" class="w-4 h-4" />
                 حفظ الطالب
             </button>
@@ -646,46 +754,31 @@
         document.querySelectorAll('[data-stepper-circle]').forEach(el => {
             const n = parseInt(el.getAttribute('data-stepper-circle'), 10);
 
-            el.classList.remove(
-                'bg-indigo-600',
-                'text-white',
-                'bg-slate-100',
-                'text-slate-400',
-                'bg-emerald-500'
-            );
+            el.classList.remove('is-active', 'is-complete');
 
             if (n < step) {
-                el.classList.add('bg-emerald-500', 'text-white');
+                el.classList.add('is-complete');
             } else if (n === step) {
-                el.classList.add('bg-indigo-600', 'text-white');
-            } else {
-                el.classList.add('bg-slate-100', 'text-slate-400');
+                el.classList.add('is-active');
             }
         });
 
         document.querySelectorAll('[data-stepper-label]').forEach(el => {
             const n = parseInt(el.getAttribute('data-stepper-label'), 10);
 
-            el.classList.remove(
-                'text-indigo-600',
-                'text-emerald-700',
-                'text-slate-400'
-            );
+            el.classList.remove('is-active', 'is-complete');
 
             if (n < step) {
-                el.classList.add('text-emerald-700');
+                el.classList.add('is-complete');
             } else if (n === step) {
-                el.classList.add('text-indigo-600');
-            } else {
-                el.classList.add('text-slate-400');
+                el.classList.add('is-active');
             }
         });
 
         document.querySelectorAll('[data-stepper-line]').forEach(el => {
             const n = parseInt(el.getAttribute('data-stepper-line'), 10);
 
-            el.classList.remove('bg-slate-200', 'bg-emerald-400');
-            el.classList.add(n < step ? 'bg-emerald-400' : 'bg-slate-200');
+            el.classList.toggle('is-complete', n < step);
         });
     }
 

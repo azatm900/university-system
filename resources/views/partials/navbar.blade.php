@@ -1,5 +1,5 @@
 @php
-    $locale = session('locale', 'ar');
+    $locale = app()->getLocale();
     $role = auth()->user()?->role?->value;
     $canSeeNotifications = in_array($role, ['admin', 'registrar', 'finance'], true);
 @endphp

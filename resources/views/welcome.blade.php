@@ -1,3 +1,18 @@
+@php
+    $settings = app(\App\Services\SettingsService::class);
+
+    $locale = app()->getLocale();
+
+    $universityName = $locale === 'en'
+        ? $settings->get('app.name_en', 'University of Health Sciences')
+        : $settings->get('app.name', 'جامعة العلوم الصحية');
+
+    $logo = $settings->get('app.logo');
+
+    $logoUrl = $logo
+        ? asset('storage/' . $logo)
+        : asset('images/logo.png');
+@endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -552,7 +567,7 @@
     <header class="navbar">
         <div class="container nav-inner">
             <a href="#home" class="brand">
-                <img src="{{ asset('images/logo.png') }}" alt="شعار الجامعة">
+                <img src="{{ $logoUrl }}" alt="{{ $universityName }}">
                 <div class="brand-name">
                     جامعة العلوم الصحية
                     <small>University of Health Sciences</small>
@@ -596,7 +611,7 @@
 
                 <div class="hero-visual reveal">
                     <div class="hero-logo">
-                        <img src="{{ asset('images/logo.png') }}" alt="شعار جامعة العلوم الصحية">
+                        <img src="{{ $logoUrl }}" alt="{{ $universityName }}">
                     </div>
                     <div class="hero-note">جامعة العلوم الصحية – SDG</div>
                 </div>
@@ -627,7 +642,7 @@
                     </div>
 
                     <div class="about-mark reveal">
-                        <img src="{{ asset('images/logo.png') }}" alt="شعار الجامعة">
+                        <img src="{{ $logoUrl }}" alt="{{ $universityName }}">
                     </div>
                 </div>
             </div>
